@@ -20,6 +20,7 @@ Maps/Locator.lua
 Maps/MapWindow.lua
 Maps/Trails.lua
 Maps/MapQuests.lua
+Maps/MiniOverlay.lua
 UI/Tooltip.lua
 UI/WorldMapPins.lua
 UI/FlightPins.lua
@@ -32,10 +33,12 @@ UI/DialogMarks.lua
 UI/Options/Widgets.lua
 UI/Theme.lua
 UI/Options/Controls.lua
+UI/Options/KeyCapture.lua
 UI/Options/Scroll.lua
 UI/Options/Window.lua
 UI/Options/PageMarking.lua
 UI/Options/PageGeneral.lua
 UI/Options/PageMap.lua
+UI/Options/PageMini.lua
 UI/Options/PageOutdoor.lua
 UI/Options/PageThanks.lua

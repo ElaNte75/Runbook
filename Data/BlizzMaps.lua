@@ -8,6 +8,9 @@
 --   tiles  = { file numbers, row by row, 256x256 px each },  cols = tiles per row,
 --   w, h   = size of the map on those tiles (px; the rest of the last row/column is unused),
 --   region = { minX, maxX, minY, maxY } = world yards the map covers (game X = north, Y = west),
+--   mask   = file in Media/Masks with the cave's shape (made by _tools/make_masks.py), for the see-through map,
+--   floor  = file in Media/Masks with only the corridors and rooms (same tool), for the see-through map's glow,
+--   crop   = the part of the picture the cave lies in (0..1; printed by _tools/make_masks.py) - the see-through map shows only it,
 -- }
 local _, NA = ...
 
@@ -19,5 +22,8 @@ NA.BlizzMaps = {
                   449747, 449737, 449738, 449739 },
         cols = 4, w = 1002, h = 668,
         region = { -452.953, 39.6232, -285.993, 452.871 },
+        mask = "Cave213", -- Media/Masks: the cave's shape (see-through map: the parchment around is left out)
+        floor = "Floor213", -- Media/Masks: only the corridors and rooms (the see-through map's brightness glow)
+        crop = { 0.224, 0.029, 0.781, 0.975 }, -- part of the picture the cave lies in (left, top, right, bottom; 0..1)
     },
 }

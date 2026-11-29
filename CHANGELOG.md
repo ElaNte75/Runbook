@@ -11,6 +11,13 @@
 - The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you
   stand still.
 - Boss portraits removed from the map (a new way to show bosses is coming).
+- New: a small see-through dungeon map for walking with the map in view: the level you are on, in
+  miniature, with only the cave drawn - the parchment around it is left out (Ragefire Chasm for now; the
+  other dungeons follow with their Blizzard maps). Your dot and the stairs on it; clicks go through it;
+  hold Shift and drag to move it. Its own options page (See-through Map): choose its key right there (it is
+  saved in the game's Key Bindings too), in a fight (always / hide / only then), come back after the fight,
+  open by itself in a dungeon, size, visibility, brightness (a glow on the corridors only, so the way
+  through stands out in dark dungeons), dot size, lock position.
 
 ## 0.1.0 — first version
 

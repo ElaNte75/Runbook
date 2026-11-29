@@ -373,6 +373,8 @@ local function tick()
     if not (data and levels) then return end
     local x, y, z, sigma, fixed, paused = NA.Locator.Get()
     if x and db().dmapDot ~= false then trackLevel(x, y, z, fixed) end
+    -- the latest position, for the small see-through map (Maps/MiniOverlay.lua)
+    if x and db().dmapDot ~= false then DM.pos = DM.pos or {}; DM.pos.x, DM.pos.y, DM.pos.fixed = x, y, fixed else DM.pos = nil end
     if not (overlay and overlay:IsShown()) then return end
 
     local lv = levels[levelIdx]
@@ -545,6 +547,14 @@ function DM.Redraw()
 end
 
 function DM.InDungeon() return data ~= nil end
+
+-- for the small see-through map (Maps/MiniOverlay.lua): the level the player is followed on, and how to draw / place on it
+function DM.Current()
+    if not (data and levels) then return nil end
+    return levels[levelIdx], levels
+end
+DM.Project, DM.CanProject, DM.ClassColor, DM.PxPerYard = project, canProject, classColor, pxPerYard
+DM.SHEET_PATH, DM.SHEET, DM.ART_DIR = SHEET_PATH, SHEET, ART_DIR
 
 -- the dungeon's name while our picture covers the world map (nil otherwise) - UI/MapTitle.lua
 function DM.ShownName()

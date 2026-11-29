@@ -72,13 +72,22 @@ local defaults = {
     dmapLinkSize = 30,       -- px, size of the stairs / level-change mark
     dmapBossSize = 30,      -- px, size of a boss mark (round face)
     dmapDotSize = 20,       -- px, size of the "you are here" mark
+    dmapMiniShown = false,   -- the see-through dungeon map is on (its key: Bindings.xml, Maps/MiniOverlay.lua)
+    dmapMiniSize = 300,      -- px, its longer side
+    dmapMiniAlpha = 20,      -- %, how visible the cave is (the dot stays clear)
+    dmapMiniGlow = 50,       -- %, brightness: the cave once more, added as light (0 = off)
+    dmapMiniDotSize = 14,    -- px, the dot on it
+    dmapMiniCombat = "always", -- in a fight: "always" / "hide" / "only"
+    dmapMiniAfterCombat = true, -- ("hide") comes back by itself after the fight; false = stays off until the key
+    dmapMiniAuto = false,    -- opens by itself when you enter a dungeon
+    dmapMiniLock = false,    -- can't be moved (not even with Shift)
     dmapQuests = true,       -- dungeon quests in the boss tooltips of the dungeon map (Maps/MapQuests.lua)
     -- Outdoor Maps page
     showFlightPaths = true,       -- flight points on the zone maps (UI/FlightPins.lua): yours + both factions'
     showFlightPathsOther = false, -- ...and the other faction's
     showMapTitle = true,          -- zone level / dungeon name in the middle of the map's top bar (UI/MapTitle.lua)
     mapTitleSize = 18,            -- px, size of that text
-    -- windowPos, dmapPos, minimapButtonAngle: saved when you move them
+    -- windowPos, dmapPos, dmapMiniPos, minimapButtonAngle: saved when you move them
 }
 
 -- Record an error without printing anything to chat.
