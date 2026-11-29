@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- one dungeon-quest giver on the world map (UI/WorldMapPins.lua) -->
+    <Frame name="NewAddonDungeonGiverPinTemplate" mixin="NewAddonDungeonGiverPinMixin" enableMouse="true" virtual="true">
+        <Size x="20" y="20"/>
+    </Frame>
+    <!-- one flight point on the outdoor maps (UI/FlightPins.lua) -->
+    <Frame name="NewAddonFlightPointPinTemplate" mixin="NewAddonFlightPointPinMixin" enableMouse="true" virtual="true">
+        <Size x="20" y="20"/>
+    </Frame>
+</Ui>

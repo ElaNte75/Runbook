@@ -1,0 +1,583 @@
+-- Dungeon map inside the game's own world map window: when you are in a dungeon (or raid) and press the
+-- map key, the map shows the dungeon's picture (not the outdoor map) with the entrance, the stairs
+-- between levels, the bosses, and a dot in your class colour for "you are here".
+-- Pictures: Media/DungeonArt (loaded only while the map is showing a dungeon), data: Data/DungeonMapData.lua,
+-- position: Maps/Locator.lua. Nothing of the game's map is changed: our picture covers it while it shows.
+local ADDON, NA = ...
+
+local DM = {}
+NA.DMap = DM
+
+local SHEET_PATH = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\Sheet%s.blp"
+local ART_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\"
+local SHEET = 4096
+local LINK_R, REARM_R = 14, 28 -- yards: coming this close to a stairs mark changes level; this far away arms it again
+local BOSS = 30 -- default size of a boss mark (px); the player sets it in the options (dmapBossSize)
+local DOT = 20-- default size of the player mark (px); the player sets it in the options (dmapDotSize)
+
+local overlay, art, dot, dotFrame, note
+local tabs, pins = {}, {}
+local data, instId, levels, levelIdx, manual
+local openedAt
+local stepped = false -- the player right-clicked out of the dungeon picture (until the map is opened again)
+local refresh -- forward declaration (defined below)
+local baseMap -- the map the world map showed when it was opened: if the player browses elsewhere, we step aside
+
+local function db() return NA.db or {} end
+local function call(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, r = pcall(fn, ...)
+    if ok and not (issecretvalue and issecretvalue(r)) then return r end
+end
+local function isSecret(...) return issecretvalue and (function(...) for i = 1, select("#", ...) do if issecretvalue((select(i, ...))) then return true end end end)(...) or false end
+
+-- (tried: asking the game for its map's world rectangle - C_Map.GetWorldPosFromMapPos - gives nothing inside dungeons)
+local function canProject(lv) return lv.fit ~= nil end
+
+-- picture position (0..1) of a world spot (screen yards: x east, y south) on a level
+-- "Rubber sheet": the fit is one stretch for the whole picture; near each boss / the entrance (lv.ctrl) it is bent
+-- smoothly so it lands exactly where the artist drew them. The pull of a point fades with distance (RUBBER yards);
+-- far from all of them (weight of "no bend" RUBBER_KEEP) the plain fit stays.
+local RUBBER, RUBBER_KEEP = 45, 0.08
+local function projectFit(lv, x, y)
+    local f = lv.fit
+    local px, py = f[1] * x - f[2] * y + f[3], f[2] * x + f[1] * y + f[4]
+    if lv.ctrl then
+        local sw, sx, sy = RUBBER_KEEP, 0, 0
+        for _, c in ipairs(lv.ctrl) do
+            local dx, dy = x - c[1], y - c[2]
+            local w = math.exp(-(dx * dx + dy * dy) / (2 * RUBBER * RUBBER))
+            sw, sx, sy = sw + w, sx + w * c[3], sy + w * c[4]
+        end
+        px, py = px + sx / sw, py + sy / sw
+    end
+    return px / lv.w, py / lv.h
+end
+local project = projectFit
+
+-- picture pixels per yard on a level
+local function pxPerYard(lv)
+    return math.sqrt(lv.fit[1] * lv.fit[1] + lv.fit[2] * lv.fit[2])
+end
+
+-- which level is the player on? Inside the picture of the level, and at the heights of its bosses.
+local function pickLevel(x, y, z)
+    local bestI, bestScore, curScore
+    for i, lv in ipairs(levels) do
+        if canProject(lv) then
+            local u, v = project(lv, x, y)
+            local out = math.max(0, -u, u - 1, -v, v - 1)
+            local dz = 0
+            if lv.zlo then
+                local lo, hi = lv.zlo - 20, lv.zhi + 20
+                dz = (z < lo and lo - z) or (z > hi and z - hi) or 0
+            end
+            local score = out * 300 + dz
+            if i == levelIdx then curScore = score end
+            if not bestScore or score < bestScore then bestI, bestScore = i, score end
+        end
+    end
+    if bestI and curScore and curScore <= bestScore + 12 then return levelIdx end -- stay: no flicker
+    return bestI
+end
+
+-- ---------------------------------------------------------------- the overlay
+local function pinFrame(i)
+    local p = pins[i]
+    if p then return p end
+    p = CreateFrame("Button", nil, overlay)
+    p.tex = p:CreateTexture(nil, "OVERLAY")
+    p.tex:SetAllPoints()
+    -- boss: the creature's real face in a round frame (portrait + circle mask + ring)
+    p.portrait = p:CreateTexture(nil, "ARTWORK")
+    p.portrait:SetPoint("TOPLEFT", 2, -2)
+    p.portrait:SetPoint("BOTTOMRIGHT", -2, 2)
+    p.mask = p:CreateMaskTexture()
+    p.mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    p.mask:SetAllPoints(p.portrait)
+    p.portrait:AddMaskTexture(p.mask)
+    p.ring = p:CreateTexture(nil, "OVERLAY")
+    p.ring:SetAllPoints()
+    p.ring:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\BossRing")
+    p.portrait:Hide(); p.ring:Hide()
+    p:SetScript("OnEnter", function(self)
+        if not self.tip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(self.tip, 1, 0.82, 0.2)
+        if self.sub then GameTooltip:AddLine(self.sub, 0.8, 0.8, 0.8) end
+        GameTooltip:Show()
+    end)
+    p:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    p:SetScript("OnClick", function(self)
+        if self.target then DM.ShowLevel(self.target, true) end
+    end)
+    pins[i] = p
+    return p
+end
+
+local function raise()
+    if not overlay then return end
+    local top = 2000
+    local mgr = WorldMapFrame.GetPinFrameLevelsManager and WorldMapFrame:GetPinFrameLevelsManager()
+    if mgr and mgr.GetValidFrameLevel then
+        local ok, lvl = pcall(mgr.GetValidFrameLevel, mgr, "PIN_FRAME_LEVEL_TOPMOST", 1000)
+        if ok and type(lvl) == "number" then top = lvl end
+    end
+    local base = math.min(top + 100, 9000)
+    overlay:SetFrameLevel(base)
+    for i, p in ipairs(pins) do p:SetFrameLevel(base + 5 + i) end
+    for _, t in ipairs(tabs) do t:SetFrameLevel(base + 3) end
+    if dotFrame then dotFrame:SetFrameLevel(base + 5 + #pins + 200) end
+end
+
+local function build()
+    if overlay then return true end
+    local container = WorldMapFrame and WorldMapFrame.ScrollContainer
+    if not container then return false end
+    overlay = CreateFrame("Frame", nil, container)
+    overlay:SetAllPoints()
+    overlay:EnableMouse(true) -- the game's map underneath is not dragged / clicked
+    if overlay.SetClipsChildren then overlay:SetClipsChildren(true) end
+    overlay.bg = overlay:CreateTexture(nil, "BACKGROUND")
+    overlay.bg:SetAllPoints()
+    overlay.bg:SetColorTexture(0, 0, 0, 1)
+
+    art = overlay:CreateTexture(nil, "ARTWORK")
+
+    -- the player mark: a round dot tinted with the class colour (the game gives no facing inside a dungeon, so no arrow)
+    dotFrame = CreateFrame("Frame", nil, overlay) -- its own frame, above every pin
+    dotFrame:SetAllPoints(overlay)
+    dotFrame:EnableMouse(false)
+    dot = dotFrame:CreateTexture(nil, "OVERLAY", nil, 7)
+    dot:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\PlayerDot")
+    dot:SetSize(DOT, DOT)
+    dot:Hide()
+
+    note = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    note:SetPoint("BOTTOMLEFT", 10, 8)
+    note:SetTextColor(1, 0.82, 0.2)
+
+    overlay:SetScript("OnShow", function() raise() end)
+    -- right click = one step out, like the game's map: leave the dungeon picture and show the zone the dungeon is in
+    overlay:SetScript("OnMouseUp", function(_, button)
+        if button ~= "RightButton" then return end
+        stepped = true
+        -- the zone the dungeon lies in (Data/DungeonMapData.lua, from Leatrix' dungeon entrances)
+        local zone = data and data.zone
+        if zone and WorldMapFrame.SetMapID then WorldMapFrame:SetMapID(zone) end
+        refresh()
+    end)
+    container:HookScript("OnSizeChanged", function()
+        if overlay:IsShown() and levels then DM.ShowLevel(levelIdx) end
+    end)
+    overlay:Hide()
+    return true
+end
+
+local function classColor()
+    local _, class = UnitClass("player")
+    local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if c then return c.r, c.g, c.b end
+    return 1, 1, 1
+end
+
+-- the level tabs: one under the other on the left side of the map, centred; their size does not depend on the map size
+local TAB_H, TAB_GAP = 24, 4
+local function layoutTabs()
+    for _, t in ipairs(tabs) do t:Hide() end
+    if #levels < 2 then return end
+    local widest = 60
+    for i, lv in ipairs(levels) do
+        local t = tabs[i]
+        if not t then
+            t = CreateFrame("Button", nil, overlay)
+            t.bg = t:CreateTexture(nil, "BACKGROUND"); t.bg:SetAllPoints()
+            t.fs = t:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); t.fs:SetPoint("CENTER")
+            t:SetScript("OnClick", function(self) DM.ShowLevel(self.index, true) end)
+            tabs[i] = t
+        end
+        t.index = i
+        t.fs:SetText((lv.name and (lv.name:gsub("%s*%(%d+%)$", ""))) or tostring(i))
+        widest = math.max(widest, t.fs:GetStringWidth() + 16)
+    end
+    local total = #levels * TAB_H + (#levels - 1) * TAB_GAP
+    for i = 1, #levels do
+        local t = tabs[i]
+        t:SetSize(widest, TAB_H)
+        t:ClearAllPoints()
+        t:SetPoint("LEFT", overlay, "LEFT", 8, total / 2 - (i - 0.5) * TAB_H - (i - 1) * TAB_GAP)
+        t:Show()
+    end
+end
+
+local function paintTabs()
+    for i, t in ipairs(tabs) do
+        if t:IsShown() then
+            if i == levelIdx then t.bg:SetColorTexture(0.65, 0.48, 0.1, 0.95) else t.bg:SetColorTexture(0.1, 0.1, 0.1, 0.85) end
+        end
+    end
+end
+
+-- show level i (byUser = the player clicked it: we stay there until the map is opened again)
+function DM.ShowLevel(i, byUser)
+    local lv = levels and levels[i]
+    if not (overlay and lv) then return end
+    levelIdx = i
+    if byUser then manual = true end
+    local cw, ch = overlay:GetSize()
+    if isSecret(cw, ch) or not cw or cw < 10 or ch < 10 then return end
+    local scale = math.min(cw / lv.w, ch / lv.h)
+    local aw, ah = lv.w * scale, lv.h * scale
+    art:ClearAllPoints()
+    art:SetPoint("CENTER", overlay, "CENTER", 0, 0)
+    art:SetSize(aw, ah)
+    art:SetTexture(SHEET_PATH:format(lv.sheet))
+    art:SetTexCoord(lv.cx / SHEET, (lv.cx + lv.w) / SHEET, lv.cy / SHEET, (lv.cy + lv.h) / SHEET)
+    layoutTabs()
+
+    for _, p in ipairs(pins) do p:Hide() end
+    local n = 0
+    local function place(p, u, v)
+        p:ClearAllPoints()
+        p:SetPoint("CENTER", art, "TOPLEFT", u * aw, -v * ah)
+        p:Show()
+    end
+    for _, pin in ipairs(lv.pins) do
+        n = n + 1
+        local p = pinFrame(n)
+        local kind = pin[1]
+        p.target, p.tip, p.sub = nil, nil, nil
+        p.tex:SetTexCoord(0, 1, 0, 1)
+        p.portrait:Hide(); p.ring:Hide(); p.tex:Show()
+        if kind == "entrance" then
+            n = n - 1; p:Hide() -- no mark for the entrance
+        elseif kind == "boss" then
+            local bs = math.min(math.max(tonumber(db().dmapBossSize) or BOSS, 16), 64)
+            p:SetSize(bs, bs)
+            p.tip, p.sub = pin[5], "Level " .. tostring(pin[6])
+            local bq = DM.BossQuests and DM.BossQuests(pin[4])
+            if bq then p.sub = p.sub .. "\n" .. bq end
+            if pin[7] and pin[7] > 0 and SetPortraitTextureFromCreatureDisplayID then
+                p.tex:Hide()
+                p.portrait:Show(); p.ring:Show()
+                p.ring:SetVertexColor(1, 1, 1)
+                SetPortraitTextureFromCreatureDisplayID(p.portrait, pin[7])
+            else
+                p.tex:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+            end
+        else -- level link
+            local ls = math.min(math.max(tonumber(db().dmapLinkSize) or 30, 16), 64)
+            p:SetSize(ls, ls)
+            p.tex:SetTexture(ART_DIR .. (pin[5] and "LevelUp" or "LevelDown"))
+            local target
+            for j, other in ipairs(levels) do if other.map == pin[4] then target = j end end
+            p.target = target
+            p.tip = target and ("To: " .. (levels[target].name or ("level " .. target))) or "Stairs"
+            p.sub = target and "Click to see that level" or nil
+        end
+        if kind ~= "entrance" then place(p, pin[2], pin[3]) end
+    end
+    -- quest marks (givers, hand-ins, objectives inside the dungeon): Maps/MapQuests.lua, when present
+    if DM.QuestPins then
+        for _, q in ipairs(DM.QuestPins(lv.map) or {}) do
+            n = n + 1
+            local p = pinFrame(n)
+            p.target = nil
+            p:SetSize(q.size or 20, q.size or 20)
+            p.tex:SetTexCoord(0, 1, 0, 1)
+            if q.setup then q.setup(p.tex) end
+            p.tip, p.sub = q.tip, q.sub
+            place(p, q.x, q.y)
+        end
+    end
+    raise()
+    paintTabs()
+    dot:Hide()
+end
+
+-- ---------------------------------------------------------------- following the player
+local armed, initDone = true, false
+
+local function setLevel(i)
+    levelIdx = i
+    if overlay and overlay:IsShown() then DM.ShowLevel(i) end
+end
+
+local function hyp(a, b) return math.sqrt(a * a + b * b) end
+
+-- which level are we on? Passing a stairs mark changes level; the first fix (and being outside the picture) use position + height.
+local function trackLevel(x, y, z, fixed)
+    if not fixed then return end
+    if not initDone then
+        initDone = true
+        local best = pickLevel(x, y, z)
+        if best then manual = false; setLevel(best) end
+        return
+    end
+    local lv = levels[levelIdx]
+    if not (lv and canProject(lv)) then return end
+    local u, v = project(lv, x, y)
+    local scale = pxPerYard(lv)
+    local nearPin, nearD
+    for _, pin in ipairs(lv.pins) do
+        if pin[1] == "level" then
+            local d = hyp((u - pin[2]) * lv.w, (v - pin[3]) * lv.h) / scale
+            if not nearD or d < nearD then nearPin, nearD = pin, d end
+        end
+    end
+    if nearD then
+        if armed and nearD <= LINK_R then
+            for j, other in ipairs(levels) do
+                if other.map == nearPin[4] and canProject(other) then
+                    armed, manual = false, false
+                    setLevel(j)
+                    return
+                end
+            end
+        elseif not armed and nearD >= REARM_R then
+            armed = true
+        end
+    else
+        armed = true
+    end
+    -- far outside the picture of this level (and not chosen by hand): look for the level we are really on
+    if not manual and math.max(0, -u, u - 1, -v, v - 1) > 0.08 then
+        local best = pickLevel(x, y, z)
+        if best and best ~= levelIdx then setLevel(best) end
+    end
+end
+
+local function tick()
+    if not (data and levels) then return end
+    local x, y, z, sigma, fixed, paused = NA.Locator.Get()
+    if x and db().dmapDot ~= false then trackLevel(x, y, z, fixed) end
+    if not (overlay and overlay:IsShown()) then return end
+
+    local lv = levels[levelIdx]
+    if not lv then return end
+    local aw, ah = art:GetSize()
+    local noteText = ""
+    if not data.center then
+        noteText = "Your position is not available in this dungeon yet."
+    elseif db().dmapDot ~= false and not NA.Locator.IsRunning() and not NA.Locator.Available() then
+        noteText = "Position tracking is not available."
+    end
+
+    if x and db().dmapDot ~= false then
+        if canProject(lv) then
+            local u, v = project(lv, x, y)
+            if u > -0.05 and u < 1.05 and v > -0.05 and v < 1.05 then
+                local size = math.min(math.max(tonumber(db().dmapDotSize) or DOT, 10), 60)
+                dot:SetSize(size, size)
+                dot:ClearAllPoints()
+                dot:SetPoint("CENTER", art, "TOPLEFT", u * aw, -v * ah)
+                dot:SetVertexColor(classColor())
+                dot:SetAlpha(fixed and 1 or 0.55)
+                dot:Show()
+            else
+                dot:Hide()
+                noteText = "You are on another level."
+            end
+        else
+            dot:Hide()
+            noteText = "Your position is not available on this level yet."
+        end
+        if paused then noteText = "Position paused: another navigation target is active." end
+    else
+        dot:Hide()
+        if data.center and not canProject(lv) and db().dmapDot ~= false then noteText = "Your position is not available on this level yet." end
+    end
+    note:SetText(noteText)
+end
+
+local ticker = CreateFrame("Frame")
+local acc = 0
+ticker:SetScript("OnUpdate", function(_, dt)
+    acc = acc + dt
+    if acc < 0.05 then return end
+    acc = 0
+    local ok, err = pcall(tick)
+    if not ok then NA.LogError("dmap tick: " .. tostring(err)) end
+end)
+ticker:Hide()
+
+-- ---------------------------------------------------------------- when to show
+local function startLocator()
+    if db().dmapDot == false or not (data and data.center) then return end
+    local c = data.center
+    NA.Locator.Start(c[1], c[2], c[3], data.spread)
+end
+
+-- should our picture cover the world map right now?
+-- the same dot on the zone map (after a right click out of the dungeon): at the dungeon's entrance
+local zdot
+local function updateZoneDot()
+    local canvas = WorldMapFrame and WorldMapFrame.GetCanvas and WorldMapFrame:GetCanvas()
+    local px, py
+    if canvas and data and data.zone and data.zx and db().dmapDot ~= false and WorldMapFrame:IsShown() then
+        local cur = WorldMapFrame:GetMapID()
+        if not isSecret(cur) then
+            if cur == data.zone then
+                px, py = data.zx, data.zy
+            elseif C_Map and C_Map.GetMapRectOnMap then
+                -- a bigger map (continent, world) that contains the zone: place the entrance inside it
+                local ok, l, r, t, b = pcall(C_Map.GetMapRectOnMap, data.zone, cur)
+                if ok and l and r and t and b and r > l and b > t then
+                    px, py = l + data.zx * (r - l), t + data.zy * (b - t)
+                end
+            end
+        end
+    end
+    if not px then
+        if zdot then zdot:Hide() end
+        return
+    end
+    if not zdot then
+        zdot = CreateFrame("Frame", nil, canvas)
+        zdot:EnableMouse(false)
+        zdot.tex = zdot:CreateTexture(nil, "OVERLAY")
+        zdot.tex:SetAllPoints()
+        zdot.tex:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\PlayerDot")
+    end
+    -- own size for the outer maps, in screen pixels whatever the zoom of the map canvas
+    local size = math.min(math.max(tonumber(db().dmapZoneDotSize) or 16, 10), 60)
+    local ce, ue = canvas:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if ce and ue and ce > 0 then size = size * ue / ce end
+    local top = 2000
+    local mgr = WorldMapFrame.GetPinFrameLevelsManager and WorldMapFrame:GetPinFrameLevelsManager()
+    if mgr and mgr.GetValidFrameLevel then
+        local ok, lvl = pcall(mgr.GetValidFrameLevel, mgr, "PIN_FRAME_LEVEL_TOPMOST", 1000)
+        if ok and type(lvl) == "number" then top = lvl end
+    end
+    zdot:SetParent(canvas)
+    zdot:SetFrameLevel(math.min(top + 200, 9500)) -- above the game's own pins (the dungeon entrance swirl)
+    zdot:SetSize(size, size)
+    zdot.tex:SetVertexColor(classColor())
+    zdot:ClearAllPoints()
+    local cw, ch = canvas:GetSize()
+    zdot:SetPoint("CENTER", canvas, "TOPLEFT", px * cw, -py * ch)
+    zdot:Show()
+end
+
+function refresh()
+    updateZoneDot()
+    if not (WorldMapFrame and WorldMapFrame:IsShown() and data and levels and db().dmapAuto ~= false) then
+        if overlay and overlay:IsShown() then
+            overlay:Hide(); art:SetTexture(nil) -- the pictures are only kept while shown
+        end
+        return
+    end
+    local mapID = WorldMapFrame:GetMapID()
+    if isSecret(mapID) then return end
+    -- the game picks the player's map just after opening: that choice (first half second) is the base
+    if baseMap == nil or GetTime() - (openedAt or 0) < 0.5 then baseMap = mapID end
+    if stepped or mapID ~= baseMap then -- the player browsed to another map: show the game's map
+        if overlay and overlay:IsShown() then overlay:Hide(); art:SetTexture(nil) end
+        return
+    end
+    if not build() then return end
+    if not overlay:IsShown() then
+        overlay:Show()
+        if not levelIdx or not levels[levelIdx] then levelIdx = 1 end
+        DM.ShowLevel(levelIdx)
+    end
+end
+
+-- entering / leaving an instance
+local function checkInstance()
+    local inside = IsInInstance()
+    local id = inside and select(8, GetInstanceInfo()) or nil
+    if isSecret(id) then return end
+    local d = id and NA.DungeonMapData and NA.DungeonMapData[id]
+    if not d then
+        if data then NA.Locator.Stop() end
+        data, instId, levels, levelIdx = nil, nil, nil, nil
+        ticker:Hide()
+        refresh()
+        return
+    end
+    if instId ~= id then
+        NA.Locator.Stop()
+        data, instId = d, id
+        d.name = d.name or (GetInstanceInfo())
+        levels = {}
+        for i, lv in ipairs(d) do levels[i] = lv end
+        -- first level: the one with the entrance, else the first that has a position fit
+        levelIdx = nil
+        for i, lv in ipairs(levels) do
+            for _, pin in ipairs(lv.pins) do if pin[1] == "entrance" and not levelIdx then levelIdx = i end end
+        end
+        if not levelIdx then for i, lv in ipairs(levels) do if lv.fit and not levelIdx then levelIdx = i end end end
+        levelIdx = levelIdx or 1
+        manual, armed, initDone = false, true, false
+        ticker:Show()
+        startLocator()
+    end
+    refresh()
+end
+
+-- redraw the showing level (quests changed, a size changed in the options)
+function DM.Redraw()
+    if overlay and overlay:IsShown() and levels then DM.ShowLevel(levelIdx) end
+    updateZoneDot()
+end
+
+function DM.InDungeon() return data ~= nil end
+
+-- the dungeon's name while our picture covers the world map (nil otherwise) - UI/MapTitle.lua
+function DM.ShownName()
+    if overlay and overlay:IsShown() and data then return data.name end
+end
+
+-- the level we follow the player on (instance id, level map key) when a spot (screen yards) lies on its picture;
+-- nil while the player picked a level by hand or the level has no position fit (Maps/Trails.lua)
+function DM.TrackedLevel(x, y)
+    if not (data and levels) or manual or not initDone then return nil end
+    local lv = levels[levelIdx]
+    if not (lv and canProject(lv)) then return nil end
+    local u, v = project(lv, x, y)
+    if u < -0.05 or u > 1.05 or v < -0.05 or v > 1.05 then return nil end
+    return instId, lv.map
+end
+
+function DM.Toggle()
+    if WorldMapFrame then ToggleWorldMap() end
+end
+
+local function hookMap()
+    if DM.hooked or not WorldMapFrame then return end
+    DM.hooked = true
+    WorldMapFrame:HookScript("OnShow", function()
+        baseMap, manual, openedAt, stepped = nil, false, GetTime(), false
+        local ok, err = NA.SafeCall(refresh)
+        if not ok then NA.LogError(err) end
+    end)
+    WorldMapFrame:HookScript("OnHide", function() NA.SafeCall(refresh) end)
+    if WorldMapFrame.OnMapChanged then
+        hooksecurefunc(WorldMapFrame, "OnMapChanged", function() NA.SafeCall(refresh) end)
+    end
+end
+
+NA.OnInit(function()
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    f:RegisterEvent("ADDON_LOADED")
+    f:SetScript("OnEvent", function(_, event, arg1)
+        if event == "ADDON_LOADED" then
+            if arg1 == "Blizzard_WorldMap" then hookMap() end
+            return
+        end
+        local ok, err = NA.SafeCall(checkInstance)
+        if not ok then NA.LogError(err) end
+    end)
+    hookMap()
+    NA.SafeCall(checkInstance)
+end)
+
+-- options changed: dot on/off
+NA.OnChange(function()
+    if not data then return end
+    if db().dmapDot == false then NA.Locator.Stop() else startLocator() end
+    if overlay and overlay:IsShown() then refresh(); DM.Redraw() end
+end)

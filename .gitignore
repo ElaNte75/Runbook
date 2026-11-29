@@ -1,0 +1,10 @@
+# internal working files (not part of the add-on)
+AGENTS.md
+NOTES.md
+# temporary debug log (removed before publishing)
+Core/Debug.lua
+# script caches
+__pycache__/
+*.pyc
+# our build/data scripts (local only, not part of the add-on)
+_tools/

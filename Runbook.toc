@@ -1,0 +1,40 @@
+## Interface: 16001
+## Title: Runbook
+## Notes: Dungeon & Raid Companion: dungeon maps with your position, bosses and quests, dungeon quest givers, flight paths.
+## Version: 0.1.0
+## SavedVariables: RunbookDB, RunbookExportDB
+## OptionalDeps: QuestieDB
+## AddonCompartmentFunc: NewAddonDQG_OnCompartmentClick
+## IconTexture: Interface\AddOns\Runbook\Media\Icons\Runbook.tga
+
+Core/Init.lua
+Data/DungeonData.lua
+Data/Export.lua
+Data/Index.lua
+Data/Anchors.lua
+Data/FlightPoints.lua
+Data/ZoneLevels.lua
+Data/DungeonMapData.lua
+Maps/Locator.lua
+Maps/MapWindow.lua
+Maps/Trails.lua
+Maps/MapQuests.lua
+UI/Tooltip.lua
+UI/WorldMapPins.lua
+UI/FlightPins.lua
+UI/MapTitle.lua
+UI/Pins.xml
+UI/MinimapPins.lua
+UI/NameplateMarks.lua
+UI/MinimapButton.lua
+UI/DialogMarks.lua
+UI/Options/Widgets.lua
+UI/Theme.lua
+UI/Options/Controls.lua
+UI/Options/Scroll.lua
+UI/Options/Window.lua
+UI/Options/PageMarking.lua
+UI/Options/PageGeneral.lua
+UI/Options/PageMap.lua
+UI/Options/PageOutdoor.lua
+UI/Options/PageThanks.lua
