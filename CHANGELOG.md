@@ -14,6 +14,7 @@
   tower), on the dungeon map and the see-through map, cut to the keep's shape.
 - Blackfathom Deeps: Blizzard's own maps for its three levels (the Pool of Ask'Ar, Moonshrine Sanctum and
   the Forgotten Pool), on the dungeon map and the see-through map, cut to the cave's shape.
+- The Stockade: Blizzard's own map, on the dungeon map and the see-through map, cut to the prison's shape.
 - Much more exact "you are here": each position is worked out from one fresh round of distances, and a
   round whose distances do not agree is left out (idea from Forever Dungeon Routes' locator, MIT).
 - The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you
