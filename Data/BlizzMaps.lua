@@ -64,4 +64,39 @@ NA.BlizzMaps = {
         bosses = { { "Gilnid", 576.7, 178.0 }, { "Mr. Smite", 797.3, 22.8 }, { "Captain Greenskin", 832.9, 64.1 },
                    { "Edwin VanCleef", 819.9, 87.4 }, { "Cookie", 850.1, 69.3 } },
     },
+    -- Shadowfang Keep: the courtyard
+    ["310"] = {
+        tiles = { 448226, 448230, 448231, 448232,
+                  448233, 448234, 448235, 448236,
+                  448237, 448227, 448228, 448229 },
+        cols = 4, w = 1002, h = 668,
+        region = { -319.88, -84.93, 2003.77, 2356.2 },
+        mask = "Cave310",
+        crop = { 0.049, 0.260, 0.754, 0.987 },
+        bosses = { { "Rethilgore", -2123.1, 252.1 }, { "Razorclaw the Butcher", -2258.0, 202.6 },
+                   { "Baron Silverlaine", -2297.3, 275.3 }, { "Commander Springvale", -2259.4, 222.6 } },
+    },
+    -- Shadowfang Keep: the wall walk
+    ["316"] = {
+        tiles = { 448298, 448302, 448303, 448304,
+                  448305, 448306, 448307, 448308,
+                  448309, 448299, 448300, 448301 },
+        cols = 4, w = 1002, h = 668,
+        region = { -278.22, -96.6, 2023.77, 2296.2 },
+        mask = "Cave316",
+        crop = { 0.295, 0.119, 0.760, 0.983 },
+        bosses = { { "Odo the Blindwatcher", -2146.1, 236.7 } },
+    },
+    -- Shadowfang Keep: Lord Godfrey's chamber (Arugal's tower)
+    ["315"] = {
+        tiles = { 448286, 448290, 448291, 448292,
+                  448293, 448294, 448295, 448296,
+                  448297, 448287, 448288, 448289 },
+        cols = 4, w = 1002, h = 668,
+        region = { -182.55, -50.26, 2080.77, 2279.2 },
+        mask = "Cave315",
+        crop = { 0.369, 0.111, 0.834, 0.975 },
+        bosses = { { "Fenrus the Devourer", -2168.7, 135.6 }, { "Wolf Master Nandos", -2162.0, 120.7 },
+                   { "Archmage Arugal", -2152.4, 76.8 } },
+    },
 }
