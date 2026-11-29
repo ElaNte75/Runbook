@@ -99,4 +99,38 @@ NA.BlizzMaps = {
         bosses = { { "Fenrus the Devourer", -2168.7, 135.6 }, { "Wolf Master Nandos", -2162.0, 120.7 },
                    { "Archmage Arugal", -2152.4, 76.8 } },
     },
+    -- Blackfathom Deeps: the Pool of Ask'Ar
+    ["221"] = {
+        tiles = { 447578, 447582, 447583, 447584,
+                  447585, 447586, 447587, 447588,
+                  447589, 447579, 447580, 447581 },
+        cols = 4, w = 1002, h = 668,
+        region = { -677.15, -87.67, -381.3, 502.92 },
+        mask = "Cave221",
+        crop = { 0.070, 0.076, 0.694, 0.983 },
+        bosses = { { "Ghamoo-ra", -211.8, 442.4 }, { "Lady Sarevess", -413.8, 299.9 }, { "Gelihast", -40.9, 412.7 } },
+    },
+    -- Blackfathom Deeps: Moonshrine Sanctum
+    ["222"] = {
+        tiles = { 447590, 447594, 447595, 447596,
+                  447597, 447598, 447599, 447600,
+                  447601, 447591, 447592, 447593 },
+        cols = 4, w = 1002, h = 668,
+        region = { -927.15, -337.67, -581.3, 302.92 },
+        mask = "Cave222",
+        crop = { 0.267, 0.162, 0.930, 0.959 },
+        bosses = { { "Lorgus Jett", 40.3, 455.8 }, { "Baron Aquanis", 63.6, 782.0 },
+                   { "Twilight Lord Kelris", 155.6, 818.8 }, { "Aku'mai", 453.9, 848.4 } },
+    },
+    -- Blackfathom Deeps: the Forgotten Pool
+    ["223"] = {
+        tiles = { 447602, 447606, 447607, 447608,
+                  447609, 447610, 447611, 447612,
+                  447613, 447603, 447604, 447605 },
+        cols = 4, w = 1002, h = 668,
+        region = { -877.15, -687.67, -281.3, 2.93 },
+        mask = "Cave223",
+        crop = { 0.197, 0.146, 0.717, 0.983 },
+        bosses = { { "Old Serra'kis", 169.4, 746.7 } },
+    },
 }
