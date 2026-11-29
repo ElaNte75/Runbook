@@ -8,6 +8,8 @@
   itself would put it. The other dungeons follow.
 - Wailing Caverns: Blizzard's own map too (the full classic map, east half included), on the dungeon map
   and on the see-through map, cut to the cave's shape.
+- The Deadmines: Blizzard's own maps for both levels (the mines and Ironclad Cove), on the dungeon map and
+  the see-through map, cut to the cave's shape.
 - Much more exact "you are here": each position is worked out from one fresh round of distances, and a
   round whose distances do not agree is left out (idea from Forever Dungeon Routes' locator, MIT).
 - The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you
