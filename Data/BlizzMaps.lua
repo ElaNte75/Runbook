@@ -28,4 +28,17 @@ NA.BlizzMaps = {
         bosses = { { "Oggleflint", -38.7, 147.5 }, { "Taragaman the Hungerer", -150.1, 244.7 },
                    { "Jergosh the Invoker", -209.2, 376.8 }, { "Bazzalan", -146.0, 384.9 } }, -- part of the picture the cave lies in (left, top, right, bottom; 0..1)
     },
+    -- Wailing Caverns (the game holds the classic picture, with the east half that later versions left out)
+    ["279"] = {
+        tiles = { 448454, 448458, 448459, 448460,
+                  448461, 448462, 448463, 448464,
+                  448465, 448455, 448456, 448457 },
+        cols = 4, w = 1002, h = 668,
+        region = { -410.15, 214.17, -375.95, 560.53 },
+        mask = "Cave279",
+        crop = { 0.000, 0.010, 1.000, 0.994 },
+        bosses = { { "Lady Anacondra", -274.7, 55.3 }, { "Lord Cobrahn", -414.4, 151.1 }, { "Kresh", -319.1, 64.4 },
+                   { "Lord Pythas", 241.1, -36.8 }, { "Skum", 310.9, 283.6 }, { "Lord Serpentis", 25.1, 118.8 },
+                   { "Verdan the Everliving", -32.3, 81.9 }, { "Mutanus the Devourer", -240.0, -115.4 } },
+    },
 }
