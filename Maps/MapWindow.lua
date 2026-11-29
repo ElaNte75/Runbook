@@ -12,7 +12,6 @@ local SHEET_PATH = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\Sheet
 local ART_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\"
 local SHEET = 4096
 local LINK_R, REARM_R = 14, 28 -- yards: coming this close to a stairs mark changes level; this far away arms it again
-local BOSS = 30 -- default size of a boss mark (px); the player sets it in the options (dmapBossSize)
 local DOT = 20-- default size of the player mark (px); the player sets it in the options (dmapDotSize)
 
 local overlay, art, dot, dotFrame, note
@@ -32,7 +31,8 @@ end
 local function isSecret(...) return issecretvalue and (function(...) for i = 1, select("#", ...) do if issecretvalue((select(i, ...))) then return true end end end)(...) or false end
 
 -- (tried: asking the game for its map's world rectangle - C_Map.GetWorldPosFromMapPos - gives nothing inside dungeons)
-local function canProject(lv) return lv.fit ~= nil end
+-- a level drawn by Blizzard (Data/BlizzMaps.lua) is placed with Blizzard's own measures, no fit needed
+local function canProject(lv) return lv.fit ~= nil or lv.blizz ~= nil end
 
 -- picture position (0..1) of a world spot (screen yards: x east, y south) on a level
 -- "Rubber sheet": the fit is one stretch for the whole picture; near each boss / the entrance (lv.ctrl) it is bent
@@ -53,10 +53,26 @@ local function projectFit(lv, x, y)
     end
     return px / lv.w, py / lv.h
 end
-local project = projectFit
+-- Blizzard's map: its rectangle in the world is known exactly (region = minX, maxX, minY, maxY; x east = -Y, y south = -X)
+local function projectBlizz(lv, x, y)
+    local r = lv.blizz.region
+    return (r[4] + x) / (r[4] - r[3]), (r[2] + y) / (r[2] - r[1])
+end
+local function project(lv, x, y)
+    if lv.blizz then return projectBlizz(lv, x, y) end
+    return projectFit(lv, x, y)
+end
+
+-- the level as we use it: with Blizzard's own map when the game holds one for it (picture size = Blizzard's)
+local function withBlizz(lv)
+    local b = NA.BlizzMaps and NA.BlizzMaps[lv.map]
+    if not b then return lv end
+    return setmetatable({ blizz = b, w = b.w, h = b.h }, { __index = lv })
+end
 
 -- picture pixels per yard on a level
 local function pxPerYard(lv)
+    if lv.blizz then return lv.w / (lv.blizz.region[4] - lv.blizz.region[3]) end
     return math.sqrt(lv.fit[1] * lv.fit[1] + lv.fit[2] * lv.fit[2])
 end
 
@@ -88,18 +104,6 @@ local function pinFrame(i)
     p = CreateFrame("Button", nil, overlay)
     p.tex = p:CreateTexture(nil, "OVERLAY")
     p.tex:SetAllPoints()
-    -- boss: the creature's real face in a round frame (portrait + circle mask + ring)
-    p.portrait = p:CreateTexture(nil, "ARTWORK")
-    p.portrait:SetPoint("TOPLEFT", 2, -2)
-    p.portrait:SetPoint("BOTTOMRIGHT", -2, 2)
-    p.mask = p:CreateMaskTexture()
-    p.mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    p.mask:SetAllPoints(p.portrait)
-    p.portrait:AddMaskTexture(p.mask)
-    p.ring = p:CreateTexture(nil, "OVERLAY")
-    p.ring:SetAllPoints()
-    p.ring:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\BossRing")
-    p.portrait:Hide(); p.ring:Hide()
     p:SetScript("OnEnter", function(self)
         if not self.tip then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -219,6 +223,32 @@ local function paintTabs()
 end
 
 -- show level i (byUser = the player clicked it: we stay there until the map is opened again)
+-- Blizzard's map: the game's own picture files, 256 px tiles laid row by row (only the map's part of the last ones)
+local tiles = {}
+local function hideTiles()
+    for _, t in ipairs(tiles) do t:Hide(); t:SetTexture(nil) end
+end
+local function showTiles(b, scale)
+    for i, fileID in ipairs(b.tiles) do
+        local t = tiles[i]
+        if not t then t = overlay:CreateTexture(nil, "ARTWORK"); tiles[i] = t end
+        local col, row = (i - 1) % b.cols, math.floor((i - 1) / b.cols)
+        local tw, th = math.min(256, b.w - col * 256), math.min(256, b.h - row * 256)
+        if tw > 0 and th > 0 then
+            t:SetTexture(fileID)
+            t:SetTexCoord(0, tw / 256, 0, th / 256)
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", art, "TOPLEFT", col * 256 * scale, -row * 256 * scale)
+            t:SetSize(tw * scale, th * scale)
+            t:Show()
+        else
+            t:Hide()
+        end
+    end
+    for i = #b.tiles + 1, #tiles do tiles[i]:Hide() end
+end
+local function clearArt() art:SetTexture(nil); hideTiles() end
+
 function DM.ShowLevel(i, byUser)
     local lv = levels and levels[i]
     if not (overlay and lv) then return end
@@ -231,8 +261,14 @@ function DM.ShowLevel(i, byUser)
     art:ClearAllPoints()
     art:SetPoint("CENTER", overlay, "CENTER", 0, 0)
     art:SetSize(aw, ah)
-    art:SetTexture(SHEET_PATH:format(lv.sheet))
-    art:SetTexCoord(lv.cx / SHEET, (lv.cx + lv.w) / SHEET, lv.cy / SHEET, (lv.cy + lv.h) / SHEET)
+    if lv.blizz then
+        art:SetTexture(nil) -- stays as the frame the pins are placed on
+        showTiles(lv.blizz, scale)
+    else
+        hideTiles()
+        art:SetTexture(SHEET_PATH:format(lv.sheet))
+        art:SetTexCoord(lv.cx / SHEET, (lv.cx + lv.w) / SHEET, lv.cy / SHEET, (lv.cy + lv.h) / SHEET)
+    end
     layoutTabs()
 
     for _, p in ipairs(pins) do p:Hide() end
@@ -248,23 +284,9 @@ function DM.ShowLevel(i, byUser)
         local kind = pin[1]
         p.target, p.tip, p.sub = nil, nil, nil
         p.tex:SetTexCoord(0, 1, 0, 1)
-        p.portrait:Hide(); p.ring:Hide(); p.tex:Show()
-        if kind == "entrance" then
-            n = n - 1; p:Hide() -- no mark for the entrance
-        elseif kind == "boss" then
-            local bs = math.min(math.max(tonumber(db().dmapBossSize) or BOSS, 16), 64)
-            p:SetSize(bs, bs)
-            p.tip, p.sub = pin[5], "Level " .. tostring(pin[6])
-            local bq = DM.BossQuests and DM.BossQuests(pin[4])
-            if bq then p.sub = p.sub .. "\n" .. bq end
-            if pin[7] and pin[7] > 0 and SetPortraitTextureFromCreatureDisplayID then
-                p.tex:Hide()
-                p.portrait:Show(); p.ring:Show()
-                p.ring:SetVertexColor(1, 1, 1)
-                SetPortraitTextureFromCreatureDisplayID(p.portrait, pin[7])
-            else
-                p.tex:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
-            end
+        p.tex:Show()
+        if kind == "entrance" or kind == "boss" then
+            n = n - 1; p:Hide() -- no mark for the entrance; bosses: the map's own skulls (our own marks come later)
         else -- level link
             local ls = math.min(math.max(tonumber(db().dmapLinkSize) or 30, 16), 64)
             p:SetSize(ls, ls)
@@ -463,7 +485,7 @@ function refresh()
     updateZoneDot()
     if not (WorldMapFrame and WorldMapFrame:IsShown() and data and levels and db().dmapAuto ~= false) then
         if overlay and overlay:IsShown() then
-            overlay:Hide(); art:SetTexture(nil) -- the pictures are only kept while shown
+            overlay:Hide(); clearArt() -- the pictures are only kept while shown
         end
         return
     end
@@ -472,7 +494,7 @@ function refresh()
     -- the game picks the player's map just after opening: that choice (first half second) is the base
     if baseMap == nil or GetTime() - (openedAt or 0) < 0.5 then baseMap = mapID end
     if stepped or mapID ~= baseMap then -- the player browsed to another map: show the game's map
-        if overlay and overlay:IsShown() then overlay:Hide(); art:SetTexture(nil) end
+        if overlay and overlay:IsShown() then overlay:Hide(); clearArt() end
         return
     end
     if not build() then return end
@@ -501,13 +523,13 @@ local function checkInstance()
         data, instId = d, id
         d.name = d.name or (GetInstanceInfo())
         levels = {}
-        for i, lv in ipairs(d) do levels[i] = lv end
+        for i, lv in ipairs(d) do levels[i] = withBlizz(lv) end
         -- first level: the one with the entrance, else the first that has a position fit
         levelIdx = nil
         for i, lv in ipairs(levels) do
             for _, pin in ipairs(lv.pins) do if pin[1] == "entrance" and not levelIdx then levelIdx = i end end
         end
-        if not levelIdx then for i, lv in ipairs(levels) do if lv.fit and not levelIdx then levelIdx = i end end end
+        if not levelIdx then for i, lv in ipairs(levels) do if canProject(lv) and not levelIdx then levelIdx = i end end end
         levelIdx = levelIdx or 1
         manual, armed, initDone = false, true, false
         ticker:Show()

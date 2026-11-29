@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Dungeon map
+- Ragefire Chasm: the map is now Blizzard's own, painted straight from the game's files (nothing extra
+  in the add-on), and placed with Blizzard's own measures - the "you are here" dot lands where the game
+  itself would put it. The other dungeons follow.
+- Much more exact "you are here": each position is worked out from one fresh round of distances, and a
+  round whose distances do not agree is left out (idea from Forever Dungeon Routes' locator, MIT).
+- The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you
+  stand still.
+- Boss portraits removed from the map (a new way to show bosses is coming).
+
 ## 0.1.0 — first version
 
 ### Dungeon quest givers

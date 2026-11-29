@@ -15,6 +15,7 @@ Data/Anchors.lua
 Data/FlightPoints.lua
 Data/ZoneLevels.lua
 Data/DungeonMapData.lua
+Data/BlizzMaps.lua
 Maps/Locator.lua
 Maps/MapWindow.lua
 Maps/Trails.lua

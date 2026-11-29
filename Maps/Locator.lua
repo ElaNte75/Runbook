@@ -18,18 +18,20 @@ local WAIT_SWITCH = 0.12    -- s after pointing the navigation at a new point, b
 local GIVE_UP = 1.0         -- s without a usable distance: the point failed this turn
 local GIVE_UP_ZERO = 0.35   -- s when the game answers 0 (no route to that point)
 local FAILS_TO_DROP = 2     -- failed turns in a row, never a good reading = the point is dropped
-local WINDOW_MOVING = 2.5   -- s of readings used while you move (speed fitted too)
+local SNAPSHOT = 1.2        -- s: while you move, the newest distance of each flight point not older than this
 local WINDOW_STILL = 10     -- s of readings used while you stand still
-local SETTLE_AFTER_STOP = 1.5 -- s after you stop: still fitted as "moving"
 local MAX_READINGS = 48
 local NOISE = 1.5           -- yd: usual error of one distance
-local OUTLIER = 8           -- yd: a reading this far from the fit is thrown away
+local OUTLIER_STILL = 2.5   -- yd: standing, the game's distances agree to a few hundredths: one this far off is wrong
+local OUTLIER_MOVING = 6    -- yd: moving, the readings are a moment apart, so they may disagree a little more
 local GOOD_SIGMA = 10       -- yd: below this the position counts as reliable
 local MIN_POINTS = 4        -- different flight points needed for a reliable position
 local RUN_SPEED = 8         -- yd/s: how far the position may wander between two fits
-local SPEED_SIGMA = 6       -- yd/s: how much the speed may change between two fits
+local MAX_MISFIT = 4        -- yd: a fit whose distances disagree more than this is not shown (the last good place stays)
+local TRUST_AGAIN = 1.5     -- s: after this long without a good fit, the next one is taken anyway
+local SPEED_FOLLOW = 0.8    -- s: how quickly the speed follows the fixes
 local MAX_SPEED = 60
-local FOLLOW_MOVING, FOLLOW_STILL = 0.12, 0.4 -- s: how quickly the shown dot follows the fit
+local FOLLOW_MOVING, FOLLOW_STILL = 0.05, 0.2 -- s: how quickly the shown dot follows the fit (moving: a light touch, ~0.35 yd behind)
 local JUMP = 25             -- yd: bigger changes are shown at once
 local GIVE_WAY = 20         -- s: we step aside while you navigate to something of your own
 
@@ -57,6 +59,8 @@ local est                       -- { X, Y, Z, VX, VY, t =, sigma =, n = points u
 local moving, stoppedAt = false, 0
 local giveBack                  -- what you were navigating to before we started
 local shownX, shownY, shownT
+local shownMoving               -- the shown dot was following you on the move (to notice the moment you stop)
+local still                     -- standing still: running average of the fits { sx, sy, sw, t = time of the last fit added }
 
 local anchorIds
 local function isAnchor(kind, id)
@@ -69,6 +73,9 @@ local function isAnchor(kind, id)
 end
 
 local function isMoving() return moving or Call(IsFalling) == true end
+-- the speed only counts up to this moment: now while you move, the moment you stopped once you stand
+-- (so after stopping the dot is not carried on past you and then pulled back)
+local function moveEnd(now) return isMoving() and now or min(now, stoppedAt) end
 
 -- ---------------------------------------------------------------- small linear algebra
 -- solves A x = b (n x n, A is changed); nil when A is singular
@@ -107,28 +114,46 @@ local function copy(A, n)
 end
 
 -- ---------------------------------------------------------------- the fit
--- the readings to use now, and whether speed is fitted
+-- the readings to use now. Standing still: all of them since you stopped (once they reach enough flight points).
+-- Moving (or just stopped): a "snapshot" - the newest distance of each flight point, all taken within a moment, so
+-- old places along your way do not pull the fit (the idea of Forever Dungeon Routes' locator, Checkov23, MIT).
 local function window(now)
-    local withSpeed = isMoving() or (now - stoppedAt) < SETTLE_AFTER_STOP
-    local from = now - (withSpeed and WINDOW_MOVING or WINDOW_STILL)
-    if not withSpeed then from = max(from, stoppedAt + 0.2) end
+    if not isMoving() then
+        local from = max(now - WINDOW_STILL, stoppedAt + 0.2)
+        local list, seen, np = {}, {}, 0
+        for _, r in ipairs(readings) do
+            if r.t >= from then
+                list[#list + 1] = r
+                if not seen[r.p] then seen[r.p] = true; np = np + 1 end
+            end
+        end
+        if np >= MIN_POINTS then return list, true end
+    end
+    local newest = {}
+    for _, r in ipairs(readings) do
+        if r.t >= now - SNAPSHOT and (not newest[r.p] or r.t > newest[r.p].t) then newest[r.p] = r end
+    end
     local list = {}
-    for _, r in ipairs(readings) do if r.t >= from then list[#list + 1] = r end end
-    return list, withSpeed
+    for _, r in pairs(newest) do list[#list + 1] = r end
+    return list, false
 end
 
--- one fit: the position (and speed) that agrees best with the readings, pulled gently toward
--- where the last fit says you should be now
+-- one fit: the position that agrees best with the readings, pulled gently toward where the last fit says you
+-- should be now. A reading taken a moment earlier while you ran is moved along by your speed (worked out from the
+-- fixes, not fitted), up to the moment you stopped.
 local function fit(now)
-    local list, withSpeed = window(now)
+    local list, standing = window(now)
     if #list == 0 then return end
-    local n = withSpeed and 5 or 3
+    local n = 3
+    local vx0, vy0 = est[4], est[5]
     -- starting point and the pull toward it
     local dt = now - est.t
-    local px, py, pz = est[1] + est[4] * dt, est[2] + est[5] * dt, est[3]
+    local tEnd = moveEnd(now)
+    local dtMove = max(0, tEnd - est.t)
+    local px, py, pz = est[1] + est[4] * dtMove, est[2] + est[5] * dtMove, est[3]
     local posSig = (est.sigma or 50) + RUN_SPEED * dt
     local zSig = 40
-    local x = { px, py, pz, withSpeed and est[4] or 0, withSpeed and est[5] or 0 }
+    local x = { px, py, pz }
 
     local A, b
     for _ = 1, 5 do
@@ -136,13 +161,13 @@ local function fit(now)
         for i = 1, n do b[i] = 0 end
         local w = 1 / (NOISE * NOISE)
         for _, r in ipairs(list) do
-            local age = r.t - now
-            local ex = x[1] + (withSpeed and x[4] * age or 0) - r.p.x
-            local ey = x[2] + (withSpeed and x[5] * age or 0) - r.p.y
+            local age = min(r.t - tEnd, 0)
+            local ex = x[1] + vx0 * age - r.p.x
+            local ey = x[2] + vy0 * age - r.p.y
             local ez = x[3] - r.p.z
             local h = sqrt(ex * ex + ey * ey + ez * ez)
             if h > 1 then
-                local J = { ex / h, ey / h, ez / h, ex / h * age, ey / h * age }
+                local J = { ex / h, ey / h, ez / h }
                 local res = r.d - h
                 for i = 1, n do
                     b[i] = b[i] + w * J[i] * res
@@ -155,11 +180,6 @@ local function fit(now)
         A[1][1] = A[1][1] + wp; b[1] = b[1] + wp * (px - x[1])
         A[2][2] = A[2][2] + wp; b[2] = b[2] + wp * (py - x[2])
         A[3][3] = A[3][3] + wz; b[3] = b[3] + wz * (pz - x[3])
-        if withSpeed then
-            local wv = 1 / (SPEED_SIGMA * SPEED_SIGMA)
-            A[4][4] = A[4][4] + wv; b[4] = b[4] + wv * (est[4] - x[4])
-            A[5][5] = A[5][5] + wv; b[5] = b[5] + wv * (est[5] - x[5])
-        end
         local step = solve(copy(A, n), { unpack(b, 1, n) }, n)
         if not step then return end
         local size = 0
@@ -170,9 +190,9 @@ local function fit(now)
     -- how far off are the readings? throw away the worst one if it is clearly wrong
     local sum, worst, worstR, used = 0, 0, nil, {}
     for _, r in ipairs(list) do
-        local age = r.t - now
-        local ex = x[1] + (withSpeed and x[4] * age or 0) - r.p.x
-        local ey = x[2] + (withSpeed and x[5] * age or 0) - r.p.y
+        local age = min(r.t - tEnd, 0)
+        local ex = x[1] + vx0 * age - r.p.x
+        local ey = x[2] + vy0 * age - r.p.y
         local ez = x[3] - r.p.z
         local res = abs(r.d - sqrt(ex * ex + ey * ey + ez * ez))
         sum = sum + res * res
@@ -182,7 +202,7 @@ local function fit(now)
     local rms = sqrt(sum / #list)
     local nPoints = 0
     for _ in pairs(used) do nPoints = nPoints + 1 end
-    if #list >= 6 and worstR and worst > max(OUTLIER, 3 * rms) then
+    if #list > MIN_POINTS and worstR and worst > (standing and OUTLIER_STILL or OUTLIER_MOVING) then
         for i, r in ipairs(readings) do if r == worstR then table.remove(readings, i); break end end
         return fit(now) -- once more without it
     end
@@ -192,10 +212,22 @@ local function fit(now)
     local c2 = solve(copy(A, n), { 0, 1, 0, 0, 0 }, n)
     local sigma = (c1 and c2) and sqrt(max(0, c1[1]) + max(0, c2[2])) * max(1, rms / NOISE) or 50
 
-    local vx, vy = withSpeed and x[4] or 0, withSpeed and x[5] or 0
+    -- distances that do not agree on one place: keep the last good place (for a moment)
+    local good = (est.n or 0) >= MIN_POINTS
+    if rms > MAX_MISFIT and good and now - est.t < TRUST_AGAIN then return end
+
+    -- the speed: followed from fix to fix while you move; kept as it was once you stop (for the readings before that)
+    local vx, vy = vx0, vy0
+    if isMoving() and good then
+        local dtv = now - est.t
+        if dtv > 0.03 then
+            local k = 1 - exp(-dtv / SPEED_FOLLOW)
+            vx, vy = vx + ((x[1] - est[1]) / dtv - vx) * k, vy + ((x[2] - est[2]) / dtv - vy) * k
+        end
+    end
     local v = sqrt(vx * vx + vy * vy)
     if v > MAX_SPEED then vx, vy = vx * MAX_SPEED / v, vy * MAX_SPEED / v end
-    est = { x[1], x[2], x[3], vx, vy, t = now, sigma = sigma, n = nPoints }
+    est = { x[1], x[2], x[3], vx, vy, t = now, sigma = sigma, n = nPoints, standing = standing }
 end
 
 -- ---------------------------------------------------------------- choosing flight points
@@ -399,6 +431,7 @@ motion:RegisterEvent("PLAYER_STARTED_MOVING")
 motion:RegisterEvent("PLAYER_STOPPED_MOVING")
 motion:SetScript("OnEvent", function(_, event)
     moving = (event == "PLAYER_STARTED_MOVING")
+    if moving and est then est[4], est[5] = 0, 0 end
     if not moving then stoppedAt = GetTime() end
 end)
 
@@ -417,7 +450,7 @@ function L.Start(centerX, centerY, centerZ, spread)
     points, spare = choosePoints(X, Y)
     goodCont, badCont, readings = {}, {}, {}
     turn, cur, prevPoint, paused = 0, nil, nil, false
-    shownX, shownY = nil, nil
+    shownX, shownY, still = nil, nil, nil
     -- left over from a /reload inside the dungeon: that is still what you had before
     if NA.db and type(NA.db.locatorGiveBack) == "table" then giveBack = NA.db.locatorGiveBack
     else keepGiveBack(readTracking()) end
@@ -443,11 +476,32 @@ function L.IsRunning() return running end
 function L.Get()
     if not running or not est or (est.n or 0) == 0 then return nil end
     local now = GetTime()
-    local dt = min(now - est.t, 0.5)
+    local dt = min(max(0, moveEnd(now) - est.t), 0.5)
     local X, Y = est[1] + est[4] * dt, est[2] + est[5] * dt
     local fixed = (est.n or 0) >= MIN_POINTS and est.sigma <= GOOD_SIGMA
     local x, y = -Y, -X
-    if not fixed or not shownX or (x - shownX) ^ 2 + (y - shownY) ^ 2 > JUMP * JUMP then
+    -- standing still (one full round of readings since you stopped): show the average of all fits since then, each counted by how sure
+    -- it is. Every new reading moves the average less and less, so the dot comes to rest instead of wobbling.
+    if fixed and not isMoving() and est.standing then
+        if still and still.sw > 0 and (x - still.sx / still.sw) ^ 2 + (y - still.sy / still.sw) ^ 2 > JUMP * JUMP then
+            still = nil -- moved without "moving" (teleport, knock back): start again
+        end
+        still = still or { sx = 0, sy = 0, sw = 0 }
+        if still.t ~= est.t then
+            local w = 1 / max(est.sigma, 0.3) ^ 2
+            still.sx, still.sy, still.sw, still.t = still.sx + w * x, still.sy + w * y, still.sw + w, est.t
+        end
+        x, y = still.sx / still.sw, still.sy / still.sw
+    else
+        still = nil
+    end
+    -- moving: a light touch only (the fits come about ten a second, each within half a yard): it smooths the small
+    -- hops between fits but stays well under a yard behind you, so there is next to nothing to catch up when you stop
+    -- the moment you stop: straight to the newest fit carried on to that moment - no catching up from the light
+    -- glide behind you (measured: about half the slide you saw on stopping came from that)
+    local stoppedNow = shownMoving and not isMoving()
+    shownMoving = isMoving()
+    if not fixed or not shownX or stoppedNow or (x - shownX) ^ 2 + (y - shownY) ^ 2 > JUMP * JUMP then
         shownX, shownY = x, y
     else
         local k = 1 - exp(-(now - shownT) / (isMoving() and FOLLOW_MOVING or FOLLOW_STILL))
