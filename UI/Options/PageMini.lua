@@ -57,7 +57,26 @@ NA.Options.AddPage("seethrough", "See-through Map", function(parent)
         function() return tonumber(NA.db.dmapMiniDotSize) or 14 end,
         function(v) NA.db.dmapMiniDotSize = v end,
         nil, { majorEvery = 8 })))
-    st:Add(W.Note(parent, "Size: the longer side of the map. Visibility: how much the map covers what is behind it. Brightness: a glow on the corridors and rooms only, so the way through stands out in dark dungeons while the map stays see-through (0% = off). Your dot always stays clear."), "note")
+    st:Add(W.Note(parent, "Size: the longer side of the map. Visibility: how much the map covers what is behind it. Brightness: a glow on the cave, so it stands out in dark dungeons while the map stays see-through (0% = off). Your dot always stays clear."), "note")
+
+    st:Add(W.Section(parent, "Rotation"), "section")
+    local rotRow = st:Add(W.Row(parent, "Turn this level"), "row")
+    add(rotRow:SetControl(W.Slider(rotRow, 0, 355, 5, "\194\176",
+        function() return NA.MiniOverlay.GetAngle() end,
+        function(v) NA.MiniOverlay.SetAngle(v) end,
+        nil, { majorEvery = 45 })))
+    local rotNote = st:Add(W.Note(parent, ""), "note")
+    -- which level the slider turns (the one you are on now)
+    refreshers[#refreshers + 1] = function()
+        local lv, name, canTurn = NA.MiniOverlay.CurrentLevel()
+        if not lv then
+            rotNote.text:SetText("Each level keeps its own angle. Enter a dungeon to turn the level you are on.")
+        elseif not canTurn then
+            rotNote.text:SetText("Now: " .. name .. " - this map can't be turned yet (it has no Blizzard map in the add-on).")
+        else
+            rotNote.text:SetText("Now: " .. name .. ". Each level keeps its own angle; the others are not changed.")
+        end
+    end
 
     st:Add(W.Section(parent, "Position"), "section")
     st:Add(add(W.Checkbox(parent, "Lock position",

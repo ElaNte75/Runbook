@@ -4,8 +4,10 @@
 -- parchment around it is left out). Clicks go through it; hold Shift and drag to move it. Only inside a dungeon or raid.
 -- Options (UI/Options/PageMini.lua): key, in a fight (always / hidden / only then), back after the fight, opens by
 -- itself in a new dungeon, size, how visible, brightness, dot size, position locked.
--- Brightness: the corridors and rooms once more on top, added as light (glow; Media/Masks Floor..., the rock
--- and the rim stay dark) - the way through stands out against a dark dungeon while the map stays see-through.
+-- Brightness: the same cave once more on top, added as light (glow) - it stands out against a dark dungeon while
+-- the map stays see-through. The maps are Blizzard's own, as they are (no hand work per map).
+-- Rotation: each level keeps its own angle (dmapMiniRot[level map]); the game turns no whole frame, so every piece
+-- (picture tiles, both masks, stairs, dot) is turned around the middle of the shown part and placed again.
 -- Picture / level / position come from Maps/MapWindow.lua (NA.DMap); nothing is measured twice.
 local ADDON, NA = ...
 
@@ -35,7 +37,13 @@ end
 local function size() return math.min(math.max(tonumber(db().dmapMiniSize) or DEF_SIZE, 150), 1000) end
 local function alpha() return math.min(math.max(tonumber(db().dmapMiniAlpha) or DEF_ALPHA, 5), 100) / 100 end
 local function glow() return math.min(math.max(tonumber(db().dmapMiniGlow) or DEF_GLOW, 0), 100) / 100 end
-local function drawKey() return size() .. ":" .. alpha() .. ":" .. glow() end
+-- the angle (degrees, clockwise) of a level: its own, kept per level map; only Blizzard's maps turn
+local function angleOf(lv)
+    if not (lv and lv.blizz) then return 0 end
+    local t = db().dmapMiniRot
+    return (type(t) == "table" and tonumber(t[lv.map])) or 0
+end
+local function drawKey(lv) return size() .. ":" .. alpha() .. ":" .. glow() .. ":" .. angleOf(lv) end
 
 -- ---------------------------------------------------------------- the frame
 local function savePos()
@@ -83,12 +91,12 @@ local function build()
     for i, blend in ipairs({ "BLEND", "ADD" }) do
         local L = { blend = blend, tiles = {}, masked = {} }
         L.frame = CreateFrame("Frame", nil, frame)
+        L.frame:SetAllPoints(frame)
         L.frame:SetFrameLevel(frame:GetFrameLevel() + i)
         L.art = L.frame:CreateTexture(nil, "ARTWORK")
         L.art:SetAllPoints()
         L.art:SetBlendMode(blend)
         L.mask = L.frame:CreateMaskTexture()
-        L.mask:SetAllPoints(L.frame)
         layers[i] = L
     end
 
@@ -125,15 +133,25 @@ end
 -- ---------------------------------------------------------------- drawing a level
 local function hideTiles(L) for _, t in ipairs(L.tiles) do t:Hide(); t:SetTexture(nil) end end
 
--- one copy of the map: k = screen px per picture px, c = part shown (crop)
-local function drawLayer(L, lv, k, c, maskFile) -- maskFile: the cave shape (base) / the floor (glow)
+-- where a picture point lands: picture px (x right, y down) -> offset from the middle of the frame (screen px).
+-- Turned clockwise by the level's angle around the middle of the shown part (crop).
+local spot, turn -- set by draw(): spot(px, py) -> x, y; turn = angle in radians
+-- one copy of the map: k = screen px per picture px
+local function drawLayer(L, lv, k, maskFile) -- maskFile: the cave shape
     local DM = NA.DMap
-    local aw, ah = lv.w * k, lv.h * k
-    L.frame:SetSize(aw, ah)
-    L.frame:ClearAllPoints()
-    L.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", -c[1] * aw, c[2] * ah)
+    local function put(tex, px, py, w, h)
+        local x, y = spot(px, py)
+        tex:ClearAllPoints()
+        tex:SetPoint("CENTER", frame, "CENTER", x, y)
+        tex:SetSize(w, h)
+        -- (only when turned, or turned before: the older pictures use part of a sheet, which a rotation would reset)
+        if tex.SetRotation and (turn ~= 0 or tex.turned) then tex:SetRotation(-turn); tex.turned = turn ~= 0 end
+    end
     if maskFile then
+        -- the mask file is a square of the map's longer side, the map in its middle (_tools/make_masks.py)
         L.mask:SetTexture(MASK_DIR .. maskFile, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        local side = math.max(lv.w, lv.h) * k
+        put(L.mask, lv.w / 2, lv.h / 2, side, side)
     end
     if lv.blizz then
         L.art:SetTexture(nil)
@@ -145,10 +163,11 @@ local function drawLayer(L, lv, k, c, maskFile) -- maskFile: the cave shape (bas
             local tw, th = math.min(256, b.w - col * 256), math.min(256, b.h - row * 256)
             if tw > 0 and th > 0 then
                 t:SetTexture(fileID)
+                if maskFile then -- whole square tiles (turn cleanly); the mask hides what lies past the map
+                    tw, th = 256, 256
+                end
                 t:SetTexCoord(0, tw / 256, 0, th / 256)
-                t:ClearAllPoints()
-                t:SetPoint("TOPLEFT", L.frame, "TOPLEFT", col * 256 * k, -row * 256 * k)
-                t:SetSize(tw * k, th * k)
+                put(t, col * 256 + tw / 2, row * 256 + th / 2, tw * k, th * k)
                 setMask(L, t, maskFile ~= nil)
                 t:Show()
             else
@@ -157,11 +176,12 @@ local function drawLayer(L, lv, k, c, maskFile) -- maskFile: the cave shape (bas
         end
         for i = #b.tiles + 1, #L.tiles do L.tiles[i]:Hide() end
         setMask(L, L.art, false)
-    else -- an older picture (no Blizzard map yet): no cave shape, the whole picture shows
+    else -- an older picture (no Blizzard map yet): no cave shape, the whole picture shows, not turned
         hideTiles(L)
         local S = DM.SHEET
         L.art:SetTexture(DM.SHEET_PATH:format(lv.sheet))
         L.art:SetTexCoord(lv.cx / S, (lv.cx + lv.w) / S, lv.cy / S, (lv.cy + lv.h) / S)
+        put(L.art, lv.w / 2, lv.h / 2, lv.w * k, lv.h * k)
         setMask(L, L.art, false)
     end
 end
@@ -172,23 +192,32 @@ local function draw(lv)
     -- the part of the picture shown: where the cave lies (Data/BlizzMaps.lua crop), else all of it
     local c = lv.blizz and lv.blizz.crop or { 0, 0, 1, 1 }
     local cw, ch = (c[3] - c[1]) * lv.w, (c[4] - c[2]) * lv.h
+    local mx, my = (c[1] + c[3]) / 2 * lv.w, (c[2] + c[4]) / 2 * lv.h
+    turn = math.rad(angleOf(lv))
+    local co, si = math.cos(turn), math.sin(turn)
+    -- the same size at every angle: the longer side of the part shown = Size; the frame is a square as wide as
+    -- that part's diagonal, so it fits whole at any angle (the room around it is see-through)
     local k = s / math.max(cw, ch)
-    local aw, ah = lv.w * k, lv.h * k
-    frame:SetSize(cw * k, ch * k)
+    local side = math.sqrt(cw * cw + ch * ch) * k
+    frame:SetSize(side, side)
+    spot = function(px, py)
+        local dx, dy = (px - mx) * k, (py - my) * k -- y down
+        return dx * co - dy * si, -(dx * si + dy * co) -- clockwise on screen; y up for the game
+    end
     local maskFile = lv.blizz and lv.blizz.mask
     local base, light = layers[1], layers[2]
-    drawLayer(base, lv, k, c, maskFile)
+    drawLayer(base, lv, k, maskFile)
     base.frame:SetAlpha(alpha())
     local g = glow()
     if g > 0 then
-        drawLayer(light, lv, k, c, lv.blizz and lv.blizz.floor or maskFile)
+        drawLayer(light, lv, k, maskFile)
         light.frame:SetAlpha(g)
         light.frame:Show()
     else
         hideTiles(light); light.art:SetTexture(nil); light.frame:Hide()
     end
 
-    -- the stairs marks (the bosses are in the picture itself, as on the big map)
+    -- the stairs marks (the bosses are in the picture itself, as on the big map); they stay upright
     for _, p in ipairs(pins) do p:Hide() end
     local n = 0
     local ps = math.max(10, math.floor(s / 20 + 0.5))
@@ -202,12 +231,13 @@ local function draw(lv)
             p:SetTexture(DM.ART_DIR .. (pin[5] and "LevelUp" or "LevelDown"))
             p:SetSize(ps, ps)
             p:ClearAllPoints()
-            p:SetPoint("CENTER", base.frame, "TOPLEFT", pin[2] * aw, -pin[3] * ah)
+            local x, y = spot(pin[2] * lv.w, pin[3] * lv.h)
+            p:SetPoint("CENTER", frame, "CENTER", x, y)
             p:Show()
         end
     end
     shownLv = lv
-    shownKey = drawKey()
+    shownKey = drawKey(lv)
 end
 
 local function clear()
@@ -226,17 +256,17 @@ local function update()
     end
     build()
     if not frame:IsShown() then frame:Show(); shiftState() end
-    if lv ~= shownLv or drawKey() ~= shownKey then draw(lv) end
+    if lv ~= shownLv or drawKey(lv) ~= shownKey then draw(lv) end
 
     local pos = DM.pos
     if pos and DM.CanProject(lv) then
         local u, v = DM.Project(lv, pos.x, pos.y)
         if u > -0.05 and u < 1.05 and v > -0.05 and v < 1.05 then
-            local aw, ah = layers[1].frame:GetSize()
             local ds = math.min(math.max(tonumber(db().dmapMiniDotSize) or 14, 8), 40)
             dot:SetSize(ds, ds)
             dot:ClearAllPoints()
-            dot:SetPoint("CENTER", layers[1].frame, "TOPLEFT", u * aw, -v * ah)
+            local x, y = spot(u * lv.w, v * lv.h)
+            dot:SetPoint("CENTER", frame, "CENTER", x, y)
             dot:SetVertexColor(DM.ClassColor())
             dot:SetAlpha(pos.fixed and 1 or 0.55)
             dot:Show()
@@ -284,6 +314,29 @@ end
 function MO.Redraw()
     shownLv = nil
     if frame then place() end
+end
+-- options page: the level you are on now (its name) and its angle; set its angle
+function MO.CurrentLevel()
+    local DM = NA.DMap
+    local lv, levels = DM and DM.Current and DM.Current()
+    if not lv then return nil end
+    local name = GetInstanceInfo() or "Dungeon"
+    if levels and #levels > 1 then
+        for i, other in ipairs(levels) do
+            if other == lv then name = name .. " - " .. ((lv.name and lv.name:gsub("%s*%(%d+%)$", "")) or ("level " .. i)) end
+        end
+    end
+    return lv, name, lv.blizz ~= nil
+end
+function MO.GetAngle()
+    local lv = MO.CurrentLevel()
+    return angleOf(lv)
+end
+function MO.SetAngle(deg)
+    local lv = MO.CurrentLevel()
+    if not (lv and lv.blizz) then return end
+    if type(db().dmapMiniRot) ~= "table" then db().dmapMiniRot = {} end
+    db().dmapMiniRot[lv.map] = (deg ~= 0) and deg or nil
 end
 function MO.ResetPosition()
     db().dmapMiniPos = nil

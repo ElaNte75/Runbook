@@ -9,7 +9,7 @@
 --   w, h   = size of the map on those tiles (px; the rest of the last row/column is unused),
 --   region = { minX, maxX, minY, maxY } = world yards the map covers (game X = north, Y = west),
 --   mask   = file in Media/Masks with the cave's shape (made by _tools/make_masks.py), for the see-through map,
---   floor  = file in Media/Masks with only the corridors and rooms (same tool), for the see-through map's glow,
+--   bosses = { { name, x, y }, ... } the bosses' real places (screen yards) - not used yet (planned boss marks),
 --   crop   = the part of the picture the cave lies in (0..1; printed by _tools/make_masks.py) - the see-through map shows only it,
 -- }
 local _, NA = ...
@@ -23,7 +23,9 @@ NA.BlizzMaps = {
         cols = 4, w = 1002, h = 668,
         region = { -452.953, 39.6232, -285.993, 452.871 },
         mask = "Cave213", -- Media/Masks: the cave's shape (see-through map: the parchment around is left out)
-        floor = "Floor213", -- Media/Masks: only the corridors and rooms (the see-through map's brightness glow)
-        crop = { 0.224, 0.029, 0.781, 0.975 }, -- part of the picture the cave lies in (left, top, right, bottom; 0..1)
+        crop = { 0.224, 0.029, 0.781, 0.975 },
+        -- the bosses' real places (screen yards: x east, y south), from cMaNGOS classic-db (GPL-3) via "Dungeon Maps"
+        bosses = { { "Oggleflint", -38.7, 147.5 }, { "Taragaman the Hungerer", -150.1, 244.7 },
+                   { "Jergosh the Invoker", -209.2, 376.8 }, { "Bazzalan", -146.0, 384.9 } }, -- part of the picture the cave lies in (left, top, right, bottom; 0..1)
     },
 }

@@ -16,8 +16,8 @@
   other dungeons follow with their Blizzard maps). Your dot and the stairs on it; clicks go through it;
   hold Shift and drag to move it. Its own options page (See-through Map): choose its key right there (it is
   saved in the game's Key Bindings too), in a fight (always / hide / only then), come back after the fight,
-  open by itself in a dungeon, size, visibility, brightness (a glow on the corridors only, so the way
-  through stands out in dark dungeons), dot size, lock position.
+  open by itself in a dungeon, size, visibility, brightness (a glow so the cave stands out in dark
+  dungeons), rotation (each level keeps its own angle), dot size, lock position.
 
 ## 0.1.0 — first version
 
