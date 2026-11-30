@@ -47,17 +47,17 @@ NA.Options.AddPage("seethrough", "See-through Map", function(parent)
         function() return tonumber(NA.db.dmapMiniAlpha) or 20 end,
         function(v) NA.db.dmapMiniAlpha = v; changed() end,
         nil, { majorEvery = 10 })))
-    local glowRow = st:Add(W.Row(parent, "Brightness"), "row")
-    add(glowRow:SetControl(W.Slider(glowRow, 0, 100, 5, "%",
-        function() return tonumber(NA.db.dmapMiniGlow) or 50 end,
-        function(v) NA.db.dmapMiniGlow = v; changed() end,
-        nil, { majorEvery = 10 })))
     local dotRow = st:Add(W.Row(parent, "Dot size"), "row")
     add(dotRow:SetControl(W.Slider(dotRow, 8, 40, 1, " px",
         function() return tonumber(NA.db.dmapMiniDotSize) or 14 end,
         function(v) NA.db.dmapMiniDotSize = v end,
         nil, { majorEvery = 8 })))
-    st:Add(W.Note(parent, "Size: the longer side of the map. Visibility: how much the map covers what is behind it. Brightness: a glow on the cave, so it stands out in dark dungeons while the map stays see-through (0% = off). Your dot always stays clear."), "note")
+    local bossRow = st:Add(W.Row(parent, "Boss mark size"), "row")
+    add(bossRow:SetControl(W.Slider(bossRow, 8, 48, 1, " px",
+        function() return tonumber(NA.db.dmapMiniBossSize) or 18 end,
+        function(v) NA.db.dmapMiniBossSize = v; changed() end,
+        nil, { majorEvery = 8 })))
+    st:Add(W.Note(parent, "Size: the longer side of the map. Visibility: how much the map covers what is behind it. Your dot always stays clear."), "note")
 
     st:Add(W.Section(parent, "Rotation"), "section")
     local rotRow = st:Add(W.Row(parent, "Turn this level"), "row")

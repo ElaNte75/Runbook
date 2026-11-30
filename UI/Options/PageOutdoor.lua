@@ -23,8 +23,8 @@ NA.Options.AddPage("outdoor", "Outdoor Maps", function(parent)
     st:Add(W.Note(parent, "Point at a flight path to see its name and whose it is (Alliance, Horde or Neutral)."), "note")
 
     st:Add(W.Section(parent, "Map title"), "section")
-    st:Add(add(W.Checkbox(parent, "Show zone level and dungeon name",
-        "In the middle of the bar above the map: the level range of the zone (e.g. \"Level 15-27\"), or \"Dungeon: <name>\" / \"Raid: <name>\" on the dungeon map.",
+    st:Add(add(W.Checkbox(parent, "Show zone level",
+        "In the middle of the bar above the map: the level range of the zone (e.g. \"Level 15-27\").",
         function() return NA.db.showMapTitle ~= false end,
         function(v) NA.db.showMapTitle = v; NA.Changed() end)), "row")
     local titleRow = st:Add(W.Row(parent, "Map title size"), "row")

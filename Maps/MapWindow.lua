@@ -185,31 +185,69 @@ local function classColor()
     return 1, 1, 1
 end
 
--- the level tabs: one under the other on the left side of the map, centred; their size does not depend on the map size
-local TAB_H, TAB_GAP = 24, 4
+-- the level buttons: small "Level 1", "Level 2", ... one under the other in the top left corner, under and right of
+-- the game's own buttons there (Map Pin), so they stay off the dungeon at any map size; the level's name in the tooltip
+local TAB_H, TAB_GAP = 18, 3
+local function topLeftBottom()
+    -- the lowest bottom (in overlay units) of the small buttons shown in the map's top left corner, if any
+    local os, ol, ot = overlay:GetEffectiveScale(), overlay:GetLeft(), overlay:GetTop()
+    if not (os and ol and ot) then return end
+    local lowest, right
+    local function look(f)
+        if not f or f == overlay or not f.IsShown or not f:IsShown() or not f.GetLeft then return end
+        local fs, l, t, w, h = f:GetEffectiveScale(), f:GetLeft(), f:GetTop(), f:GetWidth(), f:GetHeight()
+        if not (fs and l and t and w and h) or w > 120 or h > 80 then return end
+        l, t = l * fs / os, t * fs / os
+        if l - ol < -4 or l - ol > 120 or ot - t < -8 or ot - t > 100 then return end
+        local b, r = t - h * fs / os, l + w * fs / os
+        if not lowest or b < lowest then lowest = b end
+        if not right or r > right then right = r end
+    end
+    for _, f in ipairs(WorldMapFrame.overlayFrames or {}) do look(f) end
+    for _, f in ipairs({ WorldMapFrame:GetChildren() }) do look(f) end
+    if lowest then return ot - lowest, right - ol end
+end
+
 local function layoutTabs()
     for _, t in ipairs(tabs) do t:Hide() end
     if #levels < 2 then return end
-    local widest = 60
+    local widest = 40
     for i, lv in ipairs(levels) do
         local t = tabs[i]
         if not t then
             t = CreateFrame("Button", nil, overlay)
-            t.bg = t:CreateTexture(nil, "BACKGROUND"); t.bg:SetAllPoints()
-            t.fs = t:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); t.fs:SetPoint("CENTER")
+            -- opaque, with a thin edge: readable on any background (the map's gold frame grows on the big map)
+            t.edge = t:CreateTexture(nil, "BACKGROUND", nil, -1); t.edge:SetAllPoints()
+            t.bg = t:CreateTexture(nil, "BACKGROUND", nil, 0)
+            t.bg:SetPoint("TOPLEFT", 1, -1); t.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+            t.fs = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); t.fs:SetPoint("CENTER")
             t:SetScript("OnClick", function(self) DM.ShowLevel(self.index, true) end)
+            t:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:AddLine(self.tip, 1, 0.82, 0.2)
+                GameTooltip:Show()
+            end)
+            t:SetScript("OnLeave", function() GameTooltip:Hide() end)
             tabs[i] = t
         end
         t.index = i
-        t.fs:SetText((lv.name and (lv.name:gsub("%s*%(%d+%)$", ""))) or tostring(i))
-        widest = math.max(widest, t.fs:GetStringWidth() + 16)
+        t.fs:SetText("Level " .. i)
+        t.tip = (lv.name and (lv.name:gsub("%s*%(%d+%)$", ""))) or ("Level " .. i)
+        widest = math.max(widest, t.fs:GetStringWidth() + 12)
     end
-    local total = #levels * TAB_H + (#levels - 1) * TAB_GAP
+    -- a fixed spot ON THE PICTURE, under its gold corner (picture px 11, 60 of 1002 x 668): the same place whatever
+    -- the map's size, as the gold frame is part of the picture and grows with it; never over the corner buttons
+    local lv = levels[levelIdx] or levels[1]
+    local scale = art:GetWidth() / (lv.w or 1002)
+    local below = topLeftBottom()
+    local cw, ch = overlay:GetSize()
+    local dx, dy = (cw - art:GetWidth()) / 2, (ch - art:GetHeight()) / 2 -- the picture is centred in the overlay
+    local left, top = dx + 11 * scale, math.max(dy + 60 * scale, (below or 0) + 4)
     for i = 1, #levels do
         local t = tabs[i]
         t:SetSize(widest, TAB_H)
         t:ClearAllPoints()
-        t:SetPoint("LEFT", overlay, "LEFT", 8, total / 2 - (i - 0.5) * TAB_H - (i - 1) * TAB_GAP)
+        t:SetPoint("TOPLEFT", overlay, "TOPLEFT", left, -(top + (i - 1) * (TAB_H + TAB_GAP)))
         t:Show()
     end
 end
@@ -217,7 +255,11 @@ end
 local function paintTabs()
     for i, t in ipairs(tabs) do
         if t:IsShown() then
-            if i == levelIdx then t.bg:SetColorTexture(0.65, 0.48, 0.1, 0.95) else t.bg:SetColorTexture(0.1, 0.1, 0.1, 0.85) end
+            if i == levelIdx then  -- the level shown: gold edge and text on dark red
+                t.edge:SetColorTexture(1, 0.82, 0, 1); t.bg:SetColorTexture(0.32, 0.04, 0.03, 1); t.fs:SetTextColor(1, 0.82, 0)
+            else
+                t.edge:SetColorTexture(0.45, 0.45, 0.45, 1); t.bg:SetColorTexture(0.04, 0.04, 0.04, 1); t.fs:SetTextColor(0.9, 0.9, 0.9)
+            end
         end
     end
 end
@@ -247,7 +289,24 @@ local function showTiles(b, scale)
     end
     for i = #b.tiles + 1, #tiles do tiles[i]:Hide() end
 end
-local function clearArt() art:SetTexture(nil); hideTiles() end
+-- the painted skulls of a Blizzard map, covered by patches made from the picture around them (Maps/BossMarks.lua)
+local patches = {}
+local function hidePatches() for _, t in ipairs(patches) do t:Hide(); t:SetTexture(nil) end end
+local function showPatches(lv, scale)
+    hidePatches()
+    if not NA.BossMarks then return end
+    local list, size = NA.BossMarks.Patches(lv)
+    for i, pt in ipairs(list or {}) do
+        local t = patches[i]
+        if not t then t = overlay:CreateTexture(nil, "ARTWORK", nil, 7); patches[i] = t end
+        t:SetTexture(pt[1])
+        t:ClearAllPoints()
+        t:SetPoint("CENTER", art, "TOPLEFT", pt[2] * scale, -pt[3] * scale)
+        t:SetSize(size * scale, size * scale)
+        t:Show()
+    end
+end
+local function clearArt() art:SetTexture(nil); hideTiles(); hidePatches() end
 
 function DM.ShowLevel(i, byUser)
     local lv = levels and levels[i]
@@ -264,8 +323,9 @@ function DM.ShowLevel(i, byUser)
     if lv.blizz then
         art:SetTexture(nil) -- stays as the frame the pins are placed on
         showTiles(lv.blizz, scale)
+        showPatches(lv, scale)
     else
-        hideTiles()
+        hideTiles(); hidePatches()
         art:SetTexture(SHEET_PATH:format(lv.sheet))
         art:SetTexCoord(lv.cx / SHEET, (lv.cx + lv.w) / SHEET, lv.cy / SHEET, (lv.cy + lv.h) / SHEET)
     end
@@ -286,7 +346,7 @@ function DM.ShowLevel(i, byUser)
         p.tex:SetTexCoord(0, 1, 0, 1)
         p.tex:Show()
         if kind == "entrance" or kind == "boss" then
-            n = n - 1; p:Hide() -- no mark for the entrance; bosses: the map's own skulls (our own marks come later)
+            n = n - 1; p:Hide() -- no mark for the entrance; bosses: our own marks below (Blizzard maps), else the picture's skulls
         else -- level link
             local ls = math.min(math.max(tonumber(db().dmapLinkSize) or 30, 16), 64)
             p:SetSize(ls, ls)
@@ -298,6 +358,22 @@ function DM.ShowLevel(i, byUser)
             p.sub = target and "Click to see that level" or nil
         end
         if kind ~= "entrance" then place(p, pin[2], pin[3]) end
+    end
+    -- our boss marks, at the bosses' real places (Blizzard's maps; Maps/BossMarks.lua)
+    if lv.blizz and NA.BossMarks then
+        local BMk = NA.BossMarks
+        local bs = BMk.BigSize()
+        for _, b in ipairs(BMk.List(lv, project)) do
+            n = n + 1
+            local p = pinFrame(n)
+            p.target = nil
+            p:SetSize(bs, bs)
+            p.tex:SetTexture(BMk.File())
+            p.tex:SetTexCoord(0, 1, 0, 1)
+            p.tex:Show()
+            p.tip, p.sub = b.name, BMk.Sub(b)
+            place(p, b.u, b.v)
+        end
     end
     -- quest marks (givers, hand-ins, objectives inside the dungeon): Maps/MapQuests.lua, when present
     if DM.QuestPins then

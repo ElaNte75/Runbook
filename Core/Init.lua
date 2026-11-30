@@ -70,13 +70,16 @@ local defaults = {
     dmapDot = true,          -- "you are here" dot
     dmapZoneDotSize = 16,    -- px, size of the "you are here" mark on the zone / continent / world map
     dmapLinkSize = 30,       -- px, size of the stairs / level-change mark
-    dmapBossSize = 30,      -- px, size of a boss mark (round face)
+    dmapBossSize = 30,      -- px, size of a boss mark on the big map
+    shareData = true,       -- pass on what the game sees in dungeons, to make the maps more exact (Share/)
+    dmapBossMark = "1",     -- which boss mark (Maps/BossMarks.lua, Media/BossMarks/Mark<key>); "1" = bone skull
     dmapDotSize = 20,       -- px, size of the "you are here" mark
     dmapMiniShown = false,   -- the see-through dungeon map is on (its key: Bindings.xml, Maps/MiniOverlay.lua)
     dmapMiniSize = 300,      -- px, its longer side
     dmapMiniAlpha = 20,      -- %, how visible the cave is (the dot stays clear)
     dmapMiniGlow = 50,       -- %, brightness: the cave once more, added as light (0 = off)
     dmapMiniDotSize = 14,    -- px, the dot on it
+    dmapMiniBossSize = 18,   -- px, the boss marks on it
     dmapMiniCombat = "always", -- in a fight: "always" / "hide" / "only"
     dmapMiniAfterCombat = true, -- ("hide") comes back by itself after the fight; false = stays off until the key
     dmapMiniAuto = false,    -- opens by itself when you enter a dungeon
@@ -148,6 +151,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         end
         RunbookDB.dmapOwnDot = nil -- removed feature (own dot outside dungeons)
         RunbookDB.dmapStyle = nil -- removed feature ("Precise" map style)
+        RunbookDB.dmapBossIcon = nil -- replaced by dmapBossMark (other default)
         NA.db = RunbookDB
     elseif event == "PLAYER_LOGIN" then
         for _, fn in ipairs(initCallbacks) do

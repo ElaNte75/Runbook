@@ -3,6 +3,14 @@
 ## Unreleased
 
 ### Dungeon map
+- Boss marks: on the maps drawn by Blizzard, our own round mark now stands where each boss really is, on the
+  big map and on the see-through map; the skulls painted on those maps (often beside the boss, or where no
+  boss is) are covered so they no longer mislead. Pick the mark you like (nine, with swords and / or a
+  skull; default: a bone skull) and its size on each map in the options. Point at a mark on the big
+  map for the boss' name, level and quests.
+- Help improve the maps: in the background the add-on passes on to other players of it where bosses stand
+  (before their fight), the quest objects and quest items used and the corridors walked in dungeons - no
+  names, nothing about you - so future versions can make the maps more exact. Can be turned off (General).
 - Ragefire Chasm: the map is now Blizzard's own, painted straight from the game's files (nothing extra
   in the add-on), and placed with Blizzard's own measures - the "you are here" dot lands where the game
   itself would put it. The other dungeons follow.
@@ -15,6 +23,20 @@
 - Blackfathom Deeps: Blizzard's own maps for its three levels (the Pool of Ask'Ar, Moonshrine Sanctum and
   the Forgotten Pool), on the dungeon map and the see-through map, cut to the cave's shape.
 - The Stockade: Blizzard's own map, on the dungeon map and the see-through map, cut to the prison's shape.
+- Gnomeregan: Blizzard's own maps for its four levels (the Hall of Gears, the Dormitory, Launch Bay and
+  Tinkers' Court), on the dungeon map and the see-through map, cut to the halls' shape.
+- Razorfen Kraul: Blizzard's own map, cut to the cave's shape; Roogug's mark stands where he is in Forever
+  (past the rope bridge).
+- Scarlet Monastery: Blizzard's own maps for its four wings (the Graveyard, the Library, the Armory and the
+  Cathedral), on the dungeon map and the see-through map, cut to the halls' shape.
+- Wailing Caverns: the whole cave again (the game's own picture leaves out its east, where Lord Pythas and
+  Skum are) - the classic picture, with the same marks and cut-out.
+- The "Dungeon: <name>" line above the dungeon map is gone: the map's own banner names it, and on the
+  small map the line ran over the buttons.
+- Dungeon levels: small "Level 1", "Level 2", ... buttons in the top left corner, under the map's own
+  buttons (the level's name when you point at one), in place of the wide tabs that covered the dungeon on
+  the small map.
+- See-through map: the Brightness setting is off for now (it lit the whole map, not only the floors).
 - Much more exact "you are here": each position is worked out from one fresh round of distances, and a
   round whose distances do not agree is left out (idea from Forever Dungeon Routes' locator, MIT).
 - The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you

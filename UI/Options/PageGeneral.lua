@@ -49,6 +49,13 @@ NA.Options.AddPage("general", "General", function(parent)
         function() return NA.db.minimapButton == true end,
         function(v) NA.db.minimapButton = v; NA.MinimapButton.Update() end)), "row")
 
+    -- shared map data (Share/)
+    st:Add(W.Section(parent, "Help improve the maps"), "section")
+    st:Add(add(W.Checkbox(parent, "Share what you see in dungeons",
+        "In the background, the add-on passes on to other players of it where bosses stand, the quest objects you use and the corridors you walk (no names, nothing about you), so the dungeon maps get more exact in future versions. Nothing changes in what you see.",
+        function() return NA.db.shareData ~= false end,
+        function(v) NA.db.shareData = v end)), "row")
+
     return function()
         for _, r in ipairs(refreshers) do r() end
         W.SetActive(reopen, NA.db.hideInCombat ~= false)

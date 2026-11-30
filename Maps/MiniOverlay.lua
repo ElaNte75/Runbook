@@ -3,7 +3,7 @@
 -- See-through: only the cave itself is drawn (Media/Masks: its shape cut out of Blizzard's picture, the
 -- parchment around it is left out). Clicks go through it; hold Shift and drag to move it. Only inside a dungeon or raid.
 -- Options (UI/Options/PageMini.lua): key, in a fight (always / hidden / only then), back after the fight, opens by
--- itself in a new dungeon, size, how visible, brightness, dot size, position locked.
+-- itself in a new dungeon, size, how visible, brightness, dot size, boss mark size, position locked.
 -- Brightness: the same cave once more on top, added as light (glow) - it stands out against a dark dungeon while
 -- the map stays see-through. The maps are Blizzard's own, as they are (no hand work per map).
 -- Rotation: each level keeps its own angle (dmapMiniRot[level map]); the game turns no whole frame, so every piece
@@ -17,7 +17,8 @@ NA.MiniOverlay = MO
 local MASK_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Masks\\"
 local DEF_SIZE, DEF_ALPHA, DEF_GLOW = 300, 20, 50 -- px (longer side), % (the dot stays clear), %
 
-local frame, dot, border
+local frame, dot, border, markFrame
+local marks = {} -- our boss marks (Maps/BossMarks.lua)
 -- two copies of the map: "base" (normal; how visible = its see-through) and "glow" (added as light = brightness)
 -- each: its frame, the Blizzard picture tiles, the older picture (art), its own cave shape mask
 local layers = {}
@@ -36,14 +37,23 @@ local function combatOK()
 end
 local function size() return math.min(math.max(tonumber(db().dmapMiniSize) or DEF_SIZE, 150), 1000) end
 local function alpha() return math.min(math.max(tonumber(db().dmapMiniAlpha) or DEF_ALPHA, 5), 100) / 100 end
-local function glow() return math.min(math.max(tonumber(db().dmapMiniGlow) or DEF_GLOW, 0), 100) / 100 end
+-- Brightness is off for now: it lit the whole map, not only the floors you can walk on (rooms, corridors). It comes
+-- back when there is a way to light only those (e.g. from the corridors players walk, Share/Collect.lua).
+local GLOW_ON = false
+local function glow()
+    if not GLOW_ON then return 0 end
+    return math.min(math.max(tonumber(db().dmapMiniGlow) or DEF_GLOW, 0), 100) / 100
+end
 -- the angle (degrees, clockwise) of a level: its own, kept per level map; only Blizzard's maps turn
 local function angleOf(lv)
     if not (lv and lv.blizz) then return 0 end
     local t = db().dmapMiniRot
     return (type(t) == "table" and tonumber(t[lv.map])) or 0
 end
-local function drawKey(lv) return size() .. ":" .. alpha() .. ":" .. glow() .. ":" .. angleOf(lv) end
+local function drawKey(lv)
+    local BMk = NA.BossMarks
+    return size() .. ":" .. alpha() .. ":" .. glow() .. ":" .. angleOf(lv) .. ":" .. (BMk and (BMk.MiniSize() .. BMk.File()) or "")
+end
 
 -- ---------------------------------------------------------------- the frame
 local function savePos()
@@ -89,7 +99,7 @@ local function build()
     -- the whole map of the level, twice (own frames: their see-through settings leave the dot clear)
     frame:SetClipsChildren(true) -- only the part of the picture the cave lies in shows
     for i, blend in ipairs({ "BLEND", "ADD" }) do
-        local L = { blend = blend, tiles = {}, masked = {} }
+        local L = { blend = blend, tiles = {}, masked = {}, patches = {} }
         L.frame = CreateFrame("Frame", nil, frame)
         L.frame:SetAllPoints(frame)
         L.frame:SetFrameLevel(frame:GetFrameLevel() + i)
@@ -108,6 +118,10 @@ local function build()
         border:SetBackdropBorderColor(1, 0.82, 0.2, 0.9)
     end
     border:Hide()
+
+    markFrame = CreateFrame("Frame", nil, frame) -- the boss marks: above the map, under the dot
+    markFrame:SetAllPoints()
+    markFrame:SetFrameLevel(frame:GetFrameLevel() + 15)
 
     local dotFrame = CreateFrame("Frame", nil, frame)
     dotFrame:SetAllPoints()
@@ -131,7 +145,10 @@ local function setMask(L, tex, on)
 end
 
 -- ---------------------------------------------------------------- drawing a level
-local function hideTiles(L) for _, t in ipairs(L.tiles) do t:Hide(); t:SetTexture(nil) end end
+local function hideTiles(L)
+    for _, t in ipairs(L.tiles) do t:Hide(); t:SetTexture(nil) end
+    for _, t in ipairs(L.patches) do t:Hide(); t:SetTexture(nil) end
+end
 
 -- where a picture point lands: picture px (x right, y down) -> offset from the middle of the frame (screen px).
 -- Turned clockwise by the level's angle around the middle of the shown part (crop).
@@ -176,6 +193,17 @@ local function drawLayer(L, lv, k, maskFile) -- maskFile: the cave shape
         end
         for i = #b.tiles + 1, #L.tiles do L.tiles[i]:Hide() end
         setMask(L, L.art, false)
+        -- the painted skulls: cut out of the cave shape (see draw), their patches fill the holes
+        for _, t in ipairs(L.patches) do t:Hide() end
+        local list, ps
+        if NA.BossMarks then list, ps = NA.BossMarks.Patches(lv) end
+        for i, pt in ipairs(list or {}) do
+            local t = L.patches[i]
+            if not t then t = L.frame:CreateTexture(nil, "ARTWORK", nil, 7); t:SetBlendMode(L.blend); L.patches[i] = t end
+            t:SetTexture(pt[1])
+            put(t, pt[2], pt[3], ps * k, ps * k)
+            t:Show()
+        end
     else -- an older picture (no Blizzard map yet): no cave shape, the whole picture shows, not turned
         hideTiles(L)
         local S = DM.SHEET
@@ -204,7 +232,10 @@ local function draw(lv)
         local dx, dy = (px - mx) * k, (py - my) * k -- y down
         return dx * co - dy * si, -(dx * si + dy * co) -- clockwise on screen; y up for the game
     end
+    -- the cave shape, with the painted skulls cut out where the map has any (Media/Masks/Cave<map>G): both copies are
+    -- see-through, so a patch on top could not hide a skull - the patch fills the hole instead
     local maskFile = lv.blizz and lv.blizz.mask
+    if maskFile and lv.blizz.skulls then maskFile = maskFile .. "G" end
     local base, light = layers[1], layers[2]
     drawLayer(base, lv, k, maskFile)
     base.frame:SetAlpha(alpha())
@@ -217,7 +248,7 @@ local function draw(lv)
         hideTiles(light); light.art:SetTexture(nil); light.frame:Hide()
     end
 
-    -- the stairs marks (the bosses are in the picture itself, as on the big map); they stay upright
+    -- the stairs marks; they stay upright
     for _, p in ipairs(pins) do p:Hide() end
     local n = 0
     local ps = math.max(10, math.floor(s / 20 + 0.5))
@@ -236,6 +267,22 @@ local function draw(lv)
             p:Show()
         end
     end
+    -- our boss marks at the bosses' real places (upright, like the stairs)
+    for _, m in ipairs(marks) do m:Hide() end
+    local BMk = NA.BossMarks
+    if BMk and lv.blizz then
+        local bs = BMk.MiniSize()
+        for i, b in ipairs(BMk.List(lv, DM.Project)) do
+            local m = marks[i]
+            if not m then m = markFrame:CreateTexture(nil, "OVERLAY"); marks[i] = m end
+            m:SetTexture(BMk.File())
+            m:SetSize(bs, bs)
+            m:ClearAllPoints()
+            local x, y = spot(b.u * lv.w, b.v * lv.h)
+            m:SetPoint("CENTER", frame, "CENTER", x, y)
+            m:Show()
+        end
+    end
     shownLv = lv
     shownKey = drawKey(lv)
 end
@@ -243,6 +290,7 @@ end
 local function clear()
     if not frame then return end
     for _, L in ipairs(layers) do hideTiles(L); L.art:SetTexture(nil) end
+    for _, m in ipairs(marks) do m:Hide() end
     shownLv, shownKey = nil, nil
 end
 

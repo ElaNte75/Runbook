@@ -22,11 +22,22 @@ NA.Options.AddPage("dungeonmap", "Dungeon Map", function(parent)
         function() return NA.db.dmapQuests ~= false end,
         function(v) NA.db.dmapQuests = v; NA.Changed() end)), "row")
 
+    -- the boss mark: the player picks one (each shown with its picture)
+    local marks = {}
+    for _, m in ipairs(NA.BossMarks.MARKS) do
+        marks[#marks + 1] = { key = m.key, label = NA.BossMarks.Icon(m.key, 18) .. "  " .. m.label }
+    end
+    local markRow = st:Add(W.Row(parent, "Boss mark"), "row")
+    add(markRow:SetControl(W.Dropdown(markRow, marks,
+        function() return NA.db.dmapBossMark or "1" end,
+        function(v) NA.db.dmapBossMark = v; NA.DMap.Redraw(); if NA.MiniOverlay then NA.MiniOverlay.Redraw() end end)))
+
     local bossRow = st:Add(W.Row(parent, "Boss mark size"), "row")
     add(bossRow:SetControl(W.Slider(bossRow, 16, 64, 1, " px",
         function() return tonumber(NA.db.dmapBossSize) or 30 end,
         function(v) NA.db.dmapBossSize = v; NA.DMap.Redraw() end,
         nil, { majorEvery = 8 })))
+    st:Add(W.Note(parent, "On the maps drawn by Blizzard the boss marks stand where the bosses really are; the skulls painted on those maps are covered. The same mark shows on the see-through map (its size is set there)."), "note")
 
     local linkRow = st:Add(W.Row(parent, "Stairs mark size"), "row")
     add(linkRow:SetControl(W.Slider(linkRow, 16, 64, 1, " px",

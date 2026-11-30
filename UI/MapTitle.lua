@@ -1,6 +1,6 @@
 -- UI: our own line in the middle of the world map's top bar (the one with World > Kalimdor > ...).
 -- Zone map: "Level 15-27" (from the game when it gives it, else Data/ZoneLevels.lua).
--- Our dungeon picture showing: "Dungeon: <name>" / "Raid: <name>". The game's own texts are not touched.
+-- Our dungeon picture showing: nothing (the picture's banner names it). The game's own texts are not touched.
 -- Settings: showMapTitle (on), mapTitleSize (px, 18).
 local ADDON, NA = ...
 
@@ -20,11 +20,8 @@ end
 
 local function textNow()
     if not (NA.db and NA.db.showMapTitle ~= false) then return "" end
-    local dname = NA.DMap and NA.DMap.ShownName and NA.DMap.ShownName()
-    if dname then
-        local _, kind = GetInstanceInfo()
-        return ((kind == "raid") and "Raid: " or "Dungeon: ") .. dname
-    end
+    -- our dungeon picture: nothing (its own banner names the dungeon; the text ran over the buttons on the small map)
+    if NA.DMap and NA.DMap.ShownName and NA.DMap.ShownName() then return "" end
     local mapID = WorldMapFrame:GetMapID()
     if not mapID or (issecretvalue and issecretvalue(mapID)) then return "" end
     local lo, hi = levelsOf(mapID)
