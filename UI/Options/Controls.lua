@@ -5,9 +5,11 @@ local W = NA.Widgets
 local C, S = W.colors, W.size
 
 -- Drop-down list: click to open, pick an item (set(key) runs), click anywhere else to close.
--- items = { {key=, label=}, ... }; get() returns the current key. Long lists use several columns.
-function W.Dropdown(parent, items, get, set, width)
-    local PER_COLUMN, COL_W, ROW_H = 8, 140, 22
+-- items = { {key=, label=, [pre=]}, ... }; get() returns the current key. Long lists use several columns.
+-- opts (optional): perColumn, colW (column width), preW (width of a left column for the items' "pre" text)
+function W.Dropdown(parent, items, get, set, width, opts)
+    opts = opts or {}
+    local PER_COLUMN, COL_W, ROW_H = opts.perColumn or 8, opts.colW or 140, 22
 
     local btn = CreateFrame("Button", nil, parent)
     btn:SetSize(width or S.controlW, S.controlH)
@@ -52,8 +54,16 @@ function W.Dropdown(parent, items, get, set, width)
         row.sel = W.Fill(row, C.selectedBg)
         row.sel:Hide()
         row.text = W.Text(row, S.font, C.text)
-        row.text:SetPoint("LEFT", 8, 0)
-        row.text:SetText(it.label)
+        if it.pre and opts.preW then
+            row.pre = W.Text(row, S.font, C.goldDim)
+            row.pre:SetPoint("LEFT", 8, 0)
+            row.pre:SetText(it.pre)
+            row.text:SetPoint("LEFT", 8 + opts.preW, 0)
+            row.text:SetText(it.name or it.label)
+        else
+            row.text:SetPoint("LEFT", 8, 0)
+            row.text:SetText(it.label)
+        end
         row:SetScript("OnClick", function()
             set(it.key)
             btn.Refresh()

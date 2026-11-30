@@ -288,4 +288,30 @@ NA.BlizzMaps = {
         bosses = { { "Tuten'kash", -858.6, -2521.7 }, { "Mordresh Fire Eye", -671.4, -2466.6 }, { "Glutton", -1036.8, -2366.8 },
                    { "Ragglesnout", -904.5, -2364.8 }, { "Amnennar the Coldbringer", -960.9, -2403.4 } },
     },
+    -- Uldaman: Hall of the Keepers
+    ["230"] = {
+        tiles = { 448430, 448434, 448435, 448436,
+                  448437, 448438, 448439, 448440,
+                  448441, 448431, 448432, 448433 },
+        cols = 4, w = 1002, h = 668,
+        region = { -391.47, 204.31, -248.55, 645.12 },
+        mask = "Cave230",
+        skulls = { { 266, 218 }, { 289, 402 }, { 220, 174 }, { 475, 296 }, { 370, 494 }, { 586, 616 }, { 533, 485 } }, -- the painted skulls, covered (Media/BossMarks/Patch230_<n>)
+        crop = { 0.183, 0.017, 0.692, 1.000 },
+        bosses = { { "Revelosh", -161.2, 225.6 }, { "The Lost Dwarves", -117.2, 353.0 }, { "Ironaya", -309.6, 235.7 },
+                   { "Obsidian Sentinel", -388.0, 163.8 }, { "Ancient Stone Keeper", -221.3, 38.4 },
+                   { "Galgann Firehammer", -414.7, 10.4 }, { "Grimlok", -455.3, -56.7 } },
+    },
+    -- Uldaman: Khaz'Goroth's Seat
+    ["231"] = {
+        tiles = { 448442, 448446, 448447, 448448,
+                  448449, 448450, 448451, 448452,
+                  448453, 448443, 448444, 448445 },
+        cols = 4, w = 1002, h = 668,
+        region = { -57.77, 270.61, 52.55, 545.12 },
+        mask = "Cave231",
+        skulls = { { 553, 339 } }, -- the painted skull, covered (Media/BossMarks/Patch231_1)
+        crop = { 0.441, 0.267, 0.735, 0.713 },
+        bosses = { { "Archaedas", -272.3, -104.3 } },
+    },
 }
