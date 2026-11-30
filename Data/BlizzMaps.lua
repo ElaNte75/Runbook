@@ -273,4 +273,19 @@ NA.BlizzMaps = {
         -- Mograine: no place in cMaNGOS (he starts the Whitemane fight) - the painted skull in front of the altar, as the classic map pin
         bosses = { { "Scarlet Commander Mograine", -1400.1, -1150.7 }, { "High Inquisitor Whitemane", -1399.1, -1202.1 }, { "High Inquisitor Fairbanks", -1354.3, -1158.9 } },
     },
+    -- Razorfen Downs
+    ["300"] = {
+        tiles = { 448094, 448098, 448099, 448100,
+                  448101, 448102, 448103, 448104,
+                  448105, 448095, 448096, 448097 },
+        cols = 4, w = 1002, h = 668,
+        region = { 2209.85, 2682.55, 570.89, 1279.94 },
+        mask = "Cave300",
+        skulls = { { 592, 228 }, { 346, 446 }, { 444, 404 }, { 859, 313 } }, -- the painted skulls, covered (Media/BossMarks/Patch300_<n>)
+        crop = { 0.181, 0.103, 0.957, 0.881 },
+        -- Glutton: cMaNGOS puts him by the wall above the Spiral of Thorns, Tuten'kash on the Caller's Chamber's north wall;
+        -- Blizzard's journal (and the classic map pins) in the Spiral of Thorns and the chamber's middle - the journal's places
+        bosses = { { "Tuten'kash", -858.6, -2521.7 }, { "Mordresh Fire Eye", -671.4, -2466.6 }, { "Glutton", -1036.8, -2366.8 },
+                   { "Ragglesnout", -904.5, -2364.8 }, { "Amnennar the Coldbringer", -960.9, -2403.4 } },
+    },
 }
