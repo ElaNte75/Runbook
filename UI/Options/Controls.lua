@@ -6,7 +6,8 @@ local C, S = W.colors, W.size
 
 -- Drop-down list: click to open, pick an item (set(key) runs), click anywhere else to close.
 -- items = { {key=, label=, [pre=]}, ... }; get() returns the current key. Long lists use several columns.
--- opts (optional): perColumn, colW (column width), preW (width of a left column for the items' "pre" text)
+-- opts (optional): perColumn, colW (column width), preW (width of a left column for the items' "pre" text),
+-- maxRows (one column showing that many rows; the rest by the mouse wheel, a thin bar shows where you are)
 function W.Dropdown(parent, items, get, set, width, opts)
     opts = opts or {}
     local PER_COLUMN, COL_W, ROW_H = opts.perColumn or 8, opts.colW or 140, 22
@@ -36,8 +37,21 @@ function W.Dropdown(parent, items, get, set, width, opts)
     W.Fill(popup, C.popupBg)
     W.Outline(popup, C.border)
     popup:Hide()
-    local columns = math.ceil(#items / PER_COLUMN)
-    popup:SetSize(columns * COL_W + 8, math.min(#items, PER_COLUMN) * ROW_H + 8)
+    local MAX = opts.maxRows
+    local scrolls = MAX and #items > MAX
+    local columns = MAX and 1 or math.ceil(#items / PER_COLUMN)
+    local shownRows = MAX and math.min(#items, MAX) or math.min(#items, PER_COLUMN)
+    popup:SetSize(columns * COL_W + 8 + (scrolls and 6 or 0), shownRows * ROW_H + 8)
+    local offset, thumb = 0, nil
+    if scrolls then
+        local track = popup:CreateTexture(nil, "ARTWORK")
+        track:SetPoint("TOPRIGHT", -3, -4); track:SetPoint("BOTTOMRIGHT", -3, 4); track:SetWidth(3)
+        W.Paint(track, C.controlBorder)
+        thumb = popup:CreateTexture(nil, "OVERLAY")
+        thumb:SetWidth(3)
+        W.Paint(thumb, C.gold)
+        thumb:SetHeight((shownRows * ROW_H) * MAX / #items)
+    end
 
     local function close() popup:Hide(); catcher:Hide() end
     catcher:SetScript("OnClick", close)
@@ -46,8 +60,10 @@ function W.Dropdown(parent, items, get, set, width, opts)
     for i, it in ipairs(items) do
         local row = CreateFrame("Button", nil, popup)
         row:SetSize(COL_W, ROW_H)
-        local col, r = math.floor((i - 1) / PER_COLUMN), (i - 1) % PER_COLUMN
-        row:SetPoint("TOPLEFT", 4 + col * COL_W, -4 - r * ROW_H)
+        if not MAX then
+            local col, r = math.floor((i - 1) / PER_COLUMN), (i - 1) % PER_COLUMN
+            row:SetPoint("TOPLEFT", 4 + col * COL_W, -4 - r * ROW_H)
+        end
         local hl = row:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
         W.Paint(hl, C.hover)
@@ -72,6 +88,29 @@ function W.Dropdown(parent, items, get, set, width, opts)
         rows[i] = row
     end
 
+    -- one column of MAX rows: the rows from offset + 1 on
+    local function place()
+        if not MAX then return end
+        for i, row in ipairs(rows) do
+            local r = i - 1 - offset
+            row:ClearAllPoints()
+            if r >= 0 and r < MAX then row:SetPoint("TOPLEFT", 4, -4 - r * ROW_H); row:Show() else row:Hide() end
+        end
+        if thumb then
+            local room = shownRows * ROW_H - thumb:GetHeight()
+            thumb:ClearAllPoints()
+            thumb:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -3, -4 - room * offset / (#items - MAX))
+        end
+    end
+    if scrolls then
+        popup:EnableMouseWheel(true)
+        popup:SetScript("OnMouseWheel", function(_, delta)
+            offset = math.max(0, math.min(#items - MAX, offset - delta))
+            place()
+        end)
+    end
+    place()
+
     btn.Refresh = function()
         local cur = get()
         local label = items[1].label
@@ -88,6 +127,13 @@ function W.Dropdown(parent, items, get, set, width, opts)
     btn:SetScript("OnClick", function()
         if popup:IsShown() then close(); return end
         btn.Refresh()
+        if scrolls then -- the chosen one in sight
+            local cur = get()
+            for i, it in ipairs(items) do
+                if it.key == cur and (i <= offset or i > offset + MAX) then offset = math.max(0, math.min(#items - MAX, i - 1)) end
+            end
+            place()
+        end
         popup:ClearAllPoints()
         popup:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", 0, -2)
         catcher:Show()

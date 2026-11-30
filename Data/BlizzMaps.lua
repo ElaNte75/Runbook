@@ -314,4 +314,21 @@ NA.BlizzMaps = {
         crop = { 0.441, 0.267, 0.735, 0.713 },
         bosses = { { "Archaedas", -272.3, -104.3 } },
     },
+    -- Zul'Farrak
+    ["219"] = {
+        tiles = { 449820, 449824, 449825, 449826,
+                  449827, 449828, 449829, 449830,
+                  449831, 449821, 449822, 449823 },
+        cols = 4, w = 1002, h = 668,
+        region = { 1129.17, 2052.08, 241.67, 1625 },
+        mask = "Cave219",
+        skulls = { { 442, 118 }, { 644, 185 }, { 528, 177 }, { 423, 225 }, { 313, 275 }, { 294, 114 } }, -- the painted skulls, covered (Media/BossMarks/Patch219_<n>)
+        crop = { 0.054, 0.033, 0.879, 1.000 },
+        -- Blizzard's journal places (they match the painted skulls; cMaNGOS puts several on the dunes beside them),
+        -- Nekrum and Sezz'ziz (not in the journal) from cMaNGOS
+        bosses = { { "Hydromancer Velratha", -1159.9, -1638.2 }, { "Gahz'rilla", -1236.4, -1698.8 }, { "Antu'sul", -731.1, -1796.8 },
+                   { "Theka the Martyr", -889.9, -1810.0 }, { "Witch Doctor Zum'rah", -1012.7, -1889.5 },
+                   { "Nekrum Gutchewer", -1201.5, -1882.3 }, { "Shadowpriest Sezz'ziz", -1201.7, -1884.0 },
+                   { "Chief Ukorz Sandscalp", -1041.1, -1747.6 } },
+    },
 }

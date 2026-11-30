@@ -32,6 +32,7 @@
 - Razorfen Downs: Blizzard's own map, on the dungeon map and the see-through map, cut to the cave's shape.
 - Uldaman: Blizzard's own maps for both levels (the Hall of the Keepers and Khaz'Goroth's Seat), on the dungeon
   map and the see-through map, cut to the halls' shape.
+- Zul'Farrak: Blizzard's own map, on the dungeon map and the see-through map, cut to the dunes' shape.
 - Wailing Caverns: the whole cave again (the game's own picture leaves out its east, where Lord Pythas and
   Skum are) - the classic picture, with the same marks and cut-out.
 - The "Dungeon: <name>" line above the dungeon map is gone: the map's own banner names it, and on the
