@@ -6,13 +6,13 @@ local ADDON, NA = ...
 
 local SPECIAL = {
     { "Santiago Reyes", "Maps of the dungeons new in WoW Forever", "Atlas de Azeroth: Forever - sreyesmaps.com" },
-    { "Exehn", "Classic dungeon maps prepared for add-ons", "DungeonJournal" },
-    { "Leatrix", "Map sheets, and where the entrances, stairs, bosses and flight paths are", "Leatrix Maps" },
+    { "Leatrix", "Where the dungeon entrances, stairs and flight paths are, and the zone levels", "Leatrix Maps" },
     { "Questie team", "All the quest data: which quests are done in a dungeon, who gives them and where", "QuestieDB - GPL-3.0" },
 }
 
 local ALSO = {
     { "cMaNGOS", "Where the bosses stand in the classic dungeons", "classic-db - GPL-3.0" },
+    { "Checkov23", "Where Blizzard's dungeon maps lie in the game world", "ForeverDungeonRoutes - MIT" },
     { "Blizzard Entertainment", "The game's own maps and flight-path signs" },
 }
 

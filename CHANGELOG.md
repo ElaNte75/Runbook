@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The add-on has a new name: Copilot (it was Runbook). Its settings start fresh with the new name.
+- The add-on no longer carries other add-ons' map pictures: dungeons use Blizzard's own maps, the WoW Forever
+  dungeons Santiago Reyes' maps (with his permission). Raids have no map of ours for now (the game's own map shows).
+- Licence: GPL-3.0.
 
 ### Dungeon map
 - Boss marks: on the maps drawn by Blizzard, our own round mark now stands where each boss really is, on the

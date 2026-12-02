@@ -6,7 +6,8 @@
 --   mask = file in Media/Masks with the dungeon's shape (made by _tools/make_masks.py from his picture),
 --   crop = { left, top, right, bottom } (0..1 of the picture) = the part the see-through map shows,
 -- }
-local _, NA = ...
+-- His pictures: Media/DungeonArt/R<map>_1..12, his 1024 x 683 picture in 256 px pieces (4 across, 3 down), unchanged.
+local ADDON, NA = ...
 
 NA.ReyesMaps = {
     -- The Hall of Thanes
@@ -34,3 +35,9 @@ NA.ReyesMaps = {
     -- Shaper's Terrace
     ["3001"] = { mask = "Cave3001", crop = { 0.010, 0.041, 0.948, 0.940 } },
 }
+
+-- each map's own picture pieces, drawn like Blizzard's maps
+for key, r in pairs(NA.ReyesMaps) do
+    r.tiles, r.cols, r.w, r.h = {}, 4, 1024, 683
+    for i = 1, 12 do r.tiles[i] = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\R" .. key .. "_" .. i end
+end

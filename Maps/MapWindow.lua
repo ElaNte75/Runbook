@@ -8,9 +8,8 @@ local ADDON, NA = ...
 local DM = {}
 NA.DMap = DM
 
-local SHEET_PATH = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\Sheet%s.blp"
 local ART_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\"
-local SHEET = 4096
+
 local LINK_R, REARM_R = 14, 28 -- yards: coming this close to a stairs mark changes level; this far away arms it again
 local DOT = 20-- default size of the player mark (px); the player sets it in the options (dmapDotSize)
 
@@ -33,6 +32,8 @@ local function isSecret(...) return issecretvalue and (function(...) for i = 1, 
 -- (tried: asking the game for its map's world rectangle - C_Map.GetWorldPosFromMapPos - gives nothing inside dungeons)
 -- a level drawn by Blizzard (Data/BlizzMaps.lua) is placed with Blizzard's own measures, no fit needed
 local function canProject(lv) return lv.fit ~= nil or lv.blizz ~= nil end
+-- a level we have a picture for: Blizzard's map or Santiago Reyes' (the raids come later)
+local function hasPicture(lv) return (NA.BlizzMaps and NA.BlizzMaps[lv.map]) or (NA.ReyesMaps and NA.ReyesMaps[lv.map]) end
 
 -- picture position (0..1) of a world spot (screen yards: x east, y south) on a level
 -- "Rubber sheet": the fit is one stretch for the whole picture; near each boss / the entrance (lv.ctrl) it is bent
@@ -326,10 +327,10 @@ function DM.ShowLevel(i, byUser)
         art:SetTexture(nil) -- stays as the frame the pins are placed on
         showTiles(lv.blizz, scale)
         showPatches(lv, scale)
-    else
-        hideTiles(); hidePatches()
-        art:SetTexture(SHEET_PATH:format(lv.sheet))
-        art:SetTexCoord(lv.cx / SHEET, (lv.cx + lv.w) / SHEET, lv.cy / SHEET, (lv.cy + lv.h) / SHEET)
+    else -- Santiago Reyes' map (the Forever-only dungeons): his own picture pieces
+        art:SetTexture(nil); hidePatches()
+        local R = NA.ReyesMaps and NA.ReyesMaps[lv.map]
+        if R then showTiles(R, scale) else hideTiles() end
     end
     layoutTabs()
 
@@ -607,6 +608,11 @@ local function checkInstance()
     local id = inside and select(8, GetInstanceInfo()) or nil
     if isSecret(id) then return end
     local d = id and NA.DungeonMapData and NA.DungeonMapData[id]
+    if d then -- only dungeons we have pictures for (else the game's own map stays)
+        local any = false
+        for _, lv in ipairs(d) do if hasPicture(lv) then any = true end end
+        if not any then d = nil end
+    end
     if not d then
         if data then NA.Locator.Stop() end
         data, instId, levels, levelIdx = nil, nil, nil, nil
@@ -648,7 +654,7 @@ function DM.Current()
     return levels[levelIdx], levels
 end
 DM.Project, DM.CanProject, DM.ClassColor, DM.PxPerYard = project, canProject, classColor, pxPerYard
-DM.SHEET_PATH, DM.SHEET, DM.ART_DIR = SHEET_PATH, SHEET, ART_DIR
+DM.ART_DIR = ART_DIR
 
 -- the dungeon's name while our picture covers the world map (nil otherwise) - UI/MapTitle.lua
 function DM.ShownName()

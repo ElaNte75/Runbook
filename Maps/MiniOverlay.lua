@@ -204,13 +204,27 @@ local function drawLayer(L, lv, k, maskFile) -- maskFile: the cave shape
             put(t, pt[2], pt[3], ps * k, ps * k)
             t:Show()
         end
-    else -- an older picture (no Blizzard map): not turned; Santiago Reyes' maps cut to the dungeon's shape, else all
-        hideTiles(L)
-        local S = DM.SHEET
-        L.art:SetTexture(DM.SHEET_PATH:format(lv.sheet))
-        L.art:SetTexCoord(lv.cx / S, (lv.cx + lv.w) / S, lv.cy / S, (lv.cy + lv.h) / S)
-        put(L.art, lv.w / 2, lv.h / 2, lv.w * k, lv.h * k)
-        setMask(L, L.art, maskFile ~= nil)
+    else -- Santiago Reyes' map (no Blizzard map): his own picture pieces, not turned, cut to the dungeon's shape
+        L.art:SetTexture(nil); setMask(L, L.art, false)
+        for _, t in ipairs(L.patches) do t:Hide() end
+        local R = NA.ReyesMaps and NA.ReyesMaps[lv.map]
+        local list = R and R.tiles or {}
+        for i, file in ipairs(list) do
+            local t = L.tiles[i]
+            if not t then t = L.frame:CreateTexture(nil, "ARTWORK"); t:SetBlendMode(L.blend); L.tiles[i] = t end
+            local col, row = (i - 1) % R.cols, math.floor((i - 1) / R.cols)
+            local tw, th = math.min(256, R.w - col * 256), math.min(256, R.h - row * 256)
+            if tw > 0 and th > 0 then
+                t:SetTexture(file)
+                t:SetTexCoord(0, tw / 256, 0, th / 256)
+                put(t, col * 256 + tw / 2, row * 256 + th / 2, tw * k, th * k)
+                setMask(L, t, maskFile ~= nil)
+                t:Show()
+            else
+                t:Hide()
+            end
+        end
+        for i = #list + 1, #L.tiles do L.tiles[i]:Hide() end
     end
 end
 
