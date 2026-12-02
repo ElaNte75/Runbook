@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The add-on has a new name: Copilot (it was Runbook). Its settings start fresh with the new name.
+
 ### Dungeon map
 - Boss marks: on the maps drawn by Blizzard, our own round mark now stands where each boss really is, on the
   big map and on the see-through map; the skulls painted on those maps (often beside the boss, or where no
@@ -33,6 +35,32 @@
 - Uldaman: Blizzard's own maps for both levels (the Hall of the Keepers and Khaz'Goroth's Seat), on the dungeon
   map and the see-through map, cut to the halls' shape.
 - Zul'Farrak: Blizzard's own map, on the dungeon map and the see-through map, cut to the dunes' shape.
+- Maraudon: Blizzard's own maps for both levels (the Caverns of Maraudon and Zaetar's Grave), on the dungeon map and
+  the see-through map, cut to the caves' shape.
+- Sunken Temple: Blizzard's own map, on the dungeon map and the see-through map, cut to the temple's shape.
+- Blackrock Depths: Blizzard's own maps for both levels (the Detention Block and Shadowforge City), on the dungeon map
+  and the see-through map, cut to the city's shape.
+- Dire Maul: Blizzard's own maps for all six levels (Gordok Commons, the Capital Gardens, the Prison of Immol'thar,
+  the Warpwood Quarter and the Shrine of Eldretharr), on the dungeon map and the see-through map, cut to the halls' shape.
+- Blackrock Spire: Blizzard's own maps for all six levels, on the dungeon map and the see-through map, cut to the
+  spire's shape.
+- Scholomance: Blizzard's own maps for all four levels, on the dungeon map and the see-through map, cut to the halls' shape.
+- Stratholme: Blizzard's own maps for both levels (Crusader's Square and the Gauntlet), on the dungeon map and the
+  see-through map, cut to the city's shape.
+- Shadowfang Keep: all seven of Blizzard's levels now (the Dining Hall, the Vacant Den and the Lower and Upper
+  Observatory added), each cut to its shape; Baron Silverlaine and Fenrus marked on their own levels.
+- The dungeon map follows the game's own map level: when the game says which of its levels you are on, the map
+  (and the see-through map) switches to it by itself.
+- The Hall of Thanes (Forever): the see-through map is cut to the dungeon's shape too; Santiago Reyes' map stays
+  exactly as he drew it.
+- Ruins of Lordaeron (Forever): the see-through map is cut to the walled city's shape, Santiago Reyes' map unchanged.
+- Excavation Site (Forever): the see-through map is cut to the valleys and the lake, Santiago Reyes' map unchanged.
+- City of Dalaran (Forever): the see-through map is cut to the city's shape on both levels, Santiago Reyes' maps unchanged.
+- The Drowned City (Forever): the see-through map is cut to the water round the city, Santiago Reyes' map unchanged.
+- Krol'dok Stronghold (Forever): the see-through map is cut to the valley and its strongholds, Santiago Reyes' map unchanged.
+- Blackmaw Hold (Forever): the see-through map is cut to the dungeon's shape on all six levels, Santiago Reyes' maps unchanged.
+- Alcaz Prison (Forever): the see-through map is cut to the prison's shape, Santiago Reyes' map unchanged.
+- Shaper's Terrace (Forever): the see-through map is cut to the terrace's valley, Santiago Reyes' map unchanged.
 - Wailing Caverns: the whole cave again (the game's own picture leaves out its east, where Lord Pythas and
   Skum are) - the classic picture, with the same marks and cut-out.
 - The "Dungeon: <name>" line above the dungeon map is gone: the map's own banner names it, and on the

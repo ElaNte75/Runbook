@@ -85,7 +85,7 @@ NA.BlizzMaps = {
         skulls = { { 279, 402 }, { 668, 483 } }, -- the painted skulls, covered (Media/BossMarks/Patch310_<n>)
         crop = { 0.049, 0.260, 0.754, 0.987 },
         bosses = { { "Rethilgore", -2123.1, 252.1 }, { "Razorclaw the Butcher", -2258.0, 202.6 },
-                   { "Baron Silverlaine", -2297.3, 275.3 }, { "Commander Springvale", -2259.4, 222.6 } },
+                   { "Commander Springvale", -2259.4, 222.6 } },
     },
     -- Shadowfang Keep: the wall walk
     ["316"] = {
@@ -109,8 +109,53 @@ NA.BlizzMaps = {
         mask = "Cave315",
         skulls = { { 561, 419 }, { 683, 224 } }, -- the painted skulls, covered (Media/BossMarks/Patch315_<n>)
         crop = { 0.371, 0.099, 0.854, 0.975 },
-        bosses = { { "Fenrus the Devourer", -2168.7, 135.6 }, { "Wolf Master Nandos", -2162.0, 120.7 },
-                   { "Archmage Arugal", -2152.4, 76.8 } },
+        bosses = { { "Wolf Master Nandos", -2162.0, 120.7 }, { "Archmage Arugal", -2152.4, 76.8 } },
+    },
+    -- Shadowfang Keep: Dining Hall
+    ["311"] = {
+        tiles = { 448238, 448242, 448243, 448244,
+                  448245, 448246, 448247, 448248,
+                  448249, 448239, 448240, 448241 },
+        cols = 4, w = 1002, h = 668,
+        region = { -303.21, -161.6, 2147.56, 2359.98 },
+        mask = "Cave311",
+        skulls = { { 303, 514 } }, -- the painted skulls, covered (Media/BossMarks/Patch311_<n>)
+        crop = { 0.248, 0.052, 0.647, 0.865 },
+        bosses = { { "Baron Silverlaine", -2297.3, 275.3 } },
+    },
+    -- Shadowfang Keep: The Vacant Den
+    ["312"] = {
+        tiles = { 448250, 448254, 448255, 448256,
+                  448257, 448258, 448259, 448260,
+                  448261, 448251, 448252, 448253 },
+        cols = 4, w = 1002, h = 668,
+        region = { -193.22, -91.6, 2103.77, 2256.2 },
+        mask = "Cave312",
+        crop = { 0.383, 0.084, 0.742, 0.971 },
+        bosses = {},
+    },
+    -- Shadowfang Keep: Lower Observatory
+    ["313"] = {
+        tiles = { 448262, 448266, 448267, 448268,
+                  448269, 448270, 448271, 448272,
+                  448273, 448263, 448264, 448265 },
+        cols = 4, w = 1002, h = 668,
+        region = { -193.21, -91.59, 2103.77, 2256.2 },
+        mask = "Cave313",
+        skulls = { { 544, 359 } }, -- the painted skulls, covered (Media/BossMarks/Patch313_<n>)
+        crop = { 0.302, 0.205, 0.682, 0.951 },
+        bosses = { { "Fenrus the Devourer", -2168.7, 135.6 } },
+    },
+    -- Shadowfang Keep: Upper Observatory
+    ["314"] = {
+        tiles = { 448274, 448278, 448279, 448280,
+                  448281, 448282, 448283, 448284,
+                  448285, 448275, 448276, 448277 },
+        cols = 4, w = 1002, h = 668,
+        region = { -193.21, -91.59, 2103.77, 2256.2 },
+        mask = "Cave314",
+        crop = { 0.302, 0.201, 0.682, 0.858 },
+        bosses = {},
     },
     -- Blackfathom Deeps: the Pool of Ask'Ar
     ["221"] = {
@@ -330,5 +375,308 @@ NA.BlizzMaps = {
                    { "Theka the Martyr", -889.9, -1810.0 }, { "Witch Doctor Zum'rah", -1012.7, -1889.5 },
                    { "Nekrum Gutchewer", -1201.5, -1882.3 }, { "Shadowpriest Sezz'ziz", -1201.7, -1884.0 },
                    { "Chief Ukorz Sandscalp", -1041.1, -1747.6 } },
+    },
+    -- Maraudon: Caverns of Maraudon
+    ["280"] = {
+        tiles = { 449676, 449680, 449681, 449682,
+                  449683, 449684, 449685, 449686,
+                  449687, 449677, 449678, 449679 },
+        cols = 4, w = 1002, h = 668,
+        region = { 550, 1200, -827.5, 147.5 },
+        mask = "Cave280",
+        skulls = { { 163, 228 }, { 359, 68 }, { 505, 350 }, { 378, 475 } }, -- the painted skulls, covered (Media/BossMarks/Patch280_<n>)
+        crop = { 0.092, 0.025, 0.813, 0.975 },
+        -- Meshlok the Harvester (rare) has no known place
+        bosses = { { "Noxxion", 191.3, -1130.4 }, { "Razorlash", 10.2, -978.9 }, { "Lord Vyletongue", 219.6, -748.9 } },
+    },
+    -- Maraudon: Zaetar's Grave
+    ["281"] = {
+        tiles = { 449688, 449692, 449693, 449694,
+                  449695, 449696, 449697, 449698,
+                  449699, 449689, 449690, 449691 },
+        cols = 4, w = 1002, h = 668,
+        region = { -208.33, 883.33, -1158.75, 478.75 },
+        mask = "Cave281",
+        skulls = { { 413, 546 }, { 412, 328 }, { 259, 526 }, { 245, 93 } }, -- the painted skulls, covered (Media/BossMarks/Patch281_<n>)
+        crop = { 0.082, 0.006, 0.612, 0.983 },
+        -- Rotgrip: Blizzard's journal place (= the painted skull; cMaNGOS puts him away from his pool)
+        bosses = { { "Celebras the Cursed", -78.0, -726.1 }, { "Landslide", 185.5, -356.7 }, { "Tinkerer Gizlock", 313.7, -134.9 },
+                   { "Rotgrip", 199.0, 9.2 }, { "Princess Theradras", -83.2, -27.9 } },
+    },
+    -- The Temple of Atal'Hakkar (Sunken Temple)
+    ["220"] = {
+        tiles = { 452514, 452518, 452519, 452520,
+                  452521, 452522, 452523, 452524,
+                  452525, 452515, 452516, 452517 },
+        cols = 4, w = 1002, h = 668,
+        region = { -718.52, -255.17, -252.27, 442.76 },
+        mask = "Cave220",
+        skulls = { { 241, 305 }, { 761, 305 }, { 499, 581 }, { 666, 586 } }, -- the painted skulls, covered (Media/BossMarks/Patch220_<n>)
+        crop = { 0.172, 0.060, 0.821, 0.963 },
+        -- Avatar of Hakkar: Blizzard's journal place (his sanctum, = the painted skull; cMaNGOS puts him over the pit);
+        -- Atal'alarion (no cMaNGOS place): the pit, as on the classic map. The six Atal'ai Defenders have no known place.
+        bosses = { { "Atal'alarion", -94.6, 421.1 }, { "Avatar of Hakkar", -273.7, 467.9 }, { "Jammal'an the Prophet", 85.7, 426.7 },
+                   { "Dreamscythe", -69.0, 422.6 }, { "Weaver", -117.5, 428.5 }, { "Morphaz", -122.1, 646.5 },
+                   { "Hazzas", -131.6, 649.7 }, { "Shade of Eranikus", 34.0, 660.0 } },
+    },
+    -- Blackrock Depths: Detention Block
+    ["242"] = {
+        tiles = { 447638, 447642, 447643, 447644,
+                  447645, 447646, 447647, 447648,
+                  447649, 447639, 447640, 447641 },
+        cols = 4, w = 1002, h = 668,
+        region = { 248.64, 1186.68, -884.72, 522.34 },
+        mask = "Cave242",
+        skulls = { { 256, 354 }, { 476, 617 }, { 635, 140 }, { 566, 208 }, { 561, 448 } }, -- the painted skulls, covered (Media/BossMarks/Patch242_<n>)
+        crop = { 0.164, 0.103, 0.758, 1.000 },
+        -- Lord Roccor, Houndmaster Grebmar and the Ring of Law: Blizzard's journal places (cMaNGOS puts them inside the ring)
+        bosses = { { "High Interrogator Gerstahn", 146.3, -310.6 }, { "Lord Roccor", 260.0, -558.1 },
+                   { "Houndmaster Grebmar", 230.4, -648.7 }, { "Ring of Law", 178.1, -580.9 }, { "Lord Incendius", 267.1, -893.5 },
+                   { "Fineous Darkvire", 340.9, -960.0 }, { "Bael'Gar", -184.5, -702.4 } },
+    },
+    -- Blackrock Depths: Shadowforge City
+    ["243"] = {
+        tiles = { 447650, 447654, 447655, 447656,
+                  447657, 447658, 447659, 447660,
+                  447661, 447651, 447652, 447653 },
+        cols = 4, w = 1002, h = 668,
+        region = { 495.3, 1500.01, -934.72, 572.34 },
+        mask = "Cave243",
+        skulls = { { 540, 325 }, { 364, 434 }, { 536, 165 }, { 917, 79 }, { 498, 425 }, { 803, 78 }, { 366, 554 }, { 596, 440 } }, -- the painted skulls, covered (Media/BossMarks/Patch243_<n>)
+        crop = { 0.318, 0.017, 0.961, 0.990 },
+        -- Pyromancer Loregrain: Blizzard's journal place (the corridor's end by his shrine; cMaNGOS is just off the drawing)
+        bosses = { { "Pyromancer Loregrain", 255.3, -546.7 }, { "Warder Stilgiss", 342.3, -823.4 }, { "The Vault", 322.0, -840.0 },
+                   { "General Angerforge", -21.4, -652.4 }, { "Golem Lord Argelmach", -16.3, -846.8 },
+                   { "Hurley Blackbreath", 178.0, -862.0 }, { "Phalanx", 230.1, -847.8 }, { "Ribbly Screwspigot", 167.7, -878.5 },
+                   { "Plugger Spazzring", 177.9, -888.5 }, { "Ambassador Flamelash", 239.0, -1009.8 }, { "The Seven", 246.1, -1226.7 },
+                   { "Magmus", 659.3, -1380.7 }, { "Princess Moira Bronzebeard", 831.5, -1384.6 },
+                   { "Emperor Dagran Thaurissan", 831.6, -1380.2 } },
+    },
+    -- Dire Maul: Gordok Commons
+    ["235"] = {
+        tiles = { 449508, 449512, 449513, 449514,
+                  449515, 449516, 449517, 449518,
+                  449519, 449509, 449510, 449511 },
+        cols = 4, w = 1002, h = 668,
+        region = { 200, 1050, -387.5, 887.5 },
+        mask = "Cave235",
+        skulls = { { 496, 522 }, { 318, 178 }, { 695, 506 }, { 319, 334 }, { 610, 457 }, { 264, 383 } }, -- the painted skulls, covered (Media/BossMarks/Patch235_<n>)
+        crop = { 0.187, 0.111, 0.830, 0.963 },
+        -- King Gordok and Cho'Rush: Blizzard's journal places (cMaNGOS puts both on the same spot)
+        bosses = { { "Guard Mol'dar", 3.2, -410.7 }, { "Stomper Kreeg", -97.4, -491.2 }, { "Guard Fengus", -258.3, -356.8 }, { "Guard Slip'kik", -533.7, -550.4 }, { "Captain Kromcrush", -481.7, -627.6 }, { "Cho'Rush the Observer", -480.1, -791.9 }, { "King Gordok", -480.1, -854.9 } },
+    },
+    -- Dire Maul: Capital Gardens (Court of the Highborne)
+    ["236"] = {
+        tiles = { 449520, 449524, 449525, 449526,
+                  449527, 449528, 449529, 449530,
+                  449531, 449521, 449522, 449523 },
+        cols = 4, w = 1002, h = 668,
+        region = { -150, 200, 125, 650 },
+        mask = "Cave236",
+        skulls = { { 333, 357 }, { 208, 523 } }, -- the painted skulls, covered (Media/BossMarks/Patch236_<n>)
+        crop = { 0.101, 0.095, 0.981, 0.951 },
+        bosses = { { "Tendris Warpwood", -475.8, -14.4 }, { "Illyanna Ravenoak", -544.0, 84.3 } },
+    },
+    -- Dire Maul: Capital Gardens (Court of the Highborne, upper)
+    ["237"] = {
+        tiles = { 449532, 449536, 449537, 449538,
+                  449539, 449540, 449541, 449542,
+                  449543, 449533, 449534, 449535 },
+        cols = 4, w = 1002, h = 668,
+        region = { -150, 175, 231.25, 718.75 },
+        mask = "Cave237",
+        skulls = { { 338, 299 } }, -- the painted skulls, covered (Media/BossMarks/Patch237_<n>)
+        crop = { 0.242, 0.068, 0.651, 0.940 },
+        -- Magister Kalendris: Blizzard's journal place (the painted glow; cMaNGOS is by the wall)
+        bosses = { { "Magister Kalendris", -553.6, -28.5 }, { "Tsu'zee", -561.8, -128.6 } },
+    },
+    -- Dire Maul: Prison of Immol'thar
+    ["238"] = {
+        tiles = { 449544, 449548, 449549, 449550,
+                  449551, 449552, 449553, 449554,
+                  449555, 449545, 449546, 449547 },
+        cols = 4, w = 1002, h = 668,
+        region = { -250, 250, 325, 1075 },
+        mask = "Cave238",
+        skulls = { { 349, 384 }, { 622, 156 } }, -- the painted skulls, covered (Media/BossMarks/Patch238_<n>)
+        crop = { 0.090, 0.052, 0.889, 0.912 },
+        bosses = { { "Immol'thar", -812.4, 38.1 }, { "Prince Tortheldrin", -625.9, -132.6 } },
+    },
+    -- Dire Maul: Warpwood Quarter
+    ["239"] = {
+        tiles = { 449556, 449560, 449561, 449562,
+                  449563, 449564, 449565, 449566,
+                  449567, 449557, 449558, 449559 },
+        cols = 4, w = 1002, h = 668,
+        region = { -281.67, 251.67, -900, -100 },
+        mask = "Cave239",
+        skulls = { { 439, 319 } }, -- the painted skulls, covered (Media/BossMarks/Patch239_<n>)
+        crop = { 0.041, 0.142, 0.990, 0.901 },
+        bosses = { { "Lethtendris", 441.1, 5.5 }, { "Pusillin", 197.9, -86.2 } },
+    },
+    -- Dire Maul: The Shrine of Eldretharr
+    ["240"] = {
+        tiles = { 449568, 449572, 449573, 449574,
+                  449575, 449576, 449577, 449578,
+                  449579, 449569, 449570, 449571 },
+        cols = 4, w = 1002, h = 668,
+        region = { -200, 450, -862.5, 112.5 },
+        mask = "Cave240",
+        skulls = { { 577, 495 }, { 565, 192 }, { 537, 477 } }, -- the painted skulls, covered (Media/BossMarks/Patch240_<n>)
+        crop = { 0.220, 0.068, 0.758, 0.975 },
+        -- Lord Hel'nurath has no known place
+        bosses = { { "Zevrim Thornhoof", 448.0, 35.0 }, { "Hydrospawn", 438.4, -4.6 }, { "Alzzin the Wildshaper", 427.3, -274.8 } },
+    },
+    -- Blackrock Spire: Tazz'Alor
+    ["250"] = {
+        tiles = { 447662, 447666, 447667, 447668,
+                  447669, 447670, 447671, 447672,
+                  447673, 447663, 447664, 447665 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave250",
+        skulls = { { 524, 367 } }, -- the painted skulls, covered (Media/BossMarks/Patch250_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        bosses = { { "War Master Voone", 458.6, 10.0 } },
+    },
+    -- Blackrock Spire: Skitterweb Tunnels
+    ["251"] = {
+        tiles = { 447674, 447678, 447679, 447680,
+                  447681, 447682, 447683, 447684,
+                  447685, 447675, 447676, 447677 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave251",
+        skulls = { { 555, 465 }, { 619, 496 } }, -- the painted skulls, covered (Media/BossMarks/Patch251_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        -- Mother Smolderweb: Blizzard's journal place (= the painted skull)
+        bosses = { { "Shadow Hunter Vosh'gajin", 482.2, 121.2 }, { "Mother Smolderweb", 539.9, 133.9 } },
+    },
+    -- Blackrock Spire: Hordemar City
+    ["252"] = {
+        tiles = { 447686, 447690, 447691, 447692,
+                  447693, 447694, 447695, 447696,
+                  447697, 447687, 447688, 447689 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave252",
+        skulls = { { 386, 394 } }, -- the painted skulls, covered (Media/BossMarks/Patch252_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        -- Highlord Omokk: Blizzard's journal place (= the painted skull)
+        bosses = { { "Highlord Omokk", 332.3, 44.5 } },
+    },
+    -- Blackrock Spire: Hall of Blackhand
+    ["253"] = {
+        tiles = { 447698, 447702, 447703, 447704,
+                  447705, 447706, 447707, 447708,
+                  447709, 447699, 447700, 447701 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave253",
+        skulls = { { 454, 370 } }, -- the painted skulls, covered (Media/BossMarks/Patch253_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        bosses = { { "Urok Doomhowl", 391.9, 24.0 } },
+    },
+    -- Blackrock Spire: Halycon's Lair
+    ["254"] = {
+        tiles = { 447710, 447714, 447715, 447716,
+                  447717, 447718, 447719, 447720,
+                  447721, 447711, 447712, 447713 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave254",
+        skulls = { { 380, 560 }, { 541, 566 } }, -- the painted skulls, covered (Media/BossMarks/Patch254_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        -- Gizrul the Slavener: Blizzard's journal place (cMaNGOS is far from Halycon's lair)
+        bosses = { { "Halycon", 338.1, 193.9 }, { "Gizrul the Slavener", 339.5, 164.4 }, { "Quartermaster Zigris", 475.6, 191.1 } },
+    },
+    -- Blackrock Spire: Chamber of Battle
+    ["255"] = {
+        tiles = { 447722, 447726, 447727, 447728,
+                  447729, 447730, 447731, 447732,
+                  447733, 447723, 447724, 447725 },
+        cols = 4, w = 1002, h = 668,
+        region = { -286.83, 304.4, -876.25, 10.59 },
+        mask = "Cave255",
+        skulls = { { 576, 406 } }, -- the painted skulls, covered (Media/BossMarks/Patch255_<n>)
+        crop = { 0.236, 0.111, 0.701, 0.928 },
+        -- Overlord Wyrmthalak: Blizzard's journal place (= the painted skull). Upper Blackrock Spire's bosses (Rend, The Beast, Drakkisath, Valthalak) have no level here
+        bosses = { { "Overlord Wyrmthalak", 499.4, 50.6 }, { "Pyroguard Emberseer", 258.1, -144.6 } },
+    },
+    -- Scholomance: The Reliquary
+    ["306"] = {
+        tiles = { 5332424, 5332428, 5332429, 5332430,
+                  5332431, 5332432, 5332433, 5332434,
+                  5332435, 5332425, 5332426, 5332427 },
+        cols = 4, w = 1002, h = 668,
+        region = { 104.33, 317.7, -68.64, 251.41 },
+        mask = "Cave306",
+        crop = { 0.203, 0.299, 0.887, 0.783 },
+        -- No boss on this level
+        bosses = {},
+    },
+    -- Scholomance: Chamber of Summoning
+    ["307"] = {
+        tiles = { 5332436, 5332440, 5332441, 5332442,
+                  5332443, 5332444, 5332445, 5332446,
+                  5332447, 5332437, 5332438, 5332439 },
+        cols = 4, w = 1002, h = 668,
+        region = { 44.33, 337.7, -128.64, 311.41 },
+        mask = "Cave307",
+        skulls = { { 496, 70 } }, -- the painted skulls, covered (Media/BossMarks/Patch307_<n>)
+        crop = { 0.228, 0.000, 0.658, 0.987 },
+        -- Marduk Blackpool and Vectus: the Viewing Room on this level (cMaNGOS heights; the classic map pinned them a level down)
+        bosses = { { "Kirtonos the Herald", -93.6, -325.1 }, { "Jandice Barov", -73.6, -268.2 }, { "Marduk Blackpool", -116.2, -150.4 }, { "Vectus", -99.1, -143.5 } },
+    },
+    -- Scholomance: The Upper Study
+    ["308"] = {
+        tiles = { 5332448, 5332452, 5332453, 5332454,
+                  5332455, 5332456, 5332457, 5332458,
+                  5332459, 5332449, 5332450, 5332451 },
+        cols = 4, w = 1002, h = 668,
+        region = { 34.32, 307.71, -113.64, 296.44 },
+        mask = "Cave308",
+        skulls = { { 724, 149 }, { 889, 307 }, { 727, 471 }, { 316, 432 }, { 542, 98 } }, -- the painted skulls, covered (Media/BossMarks/Patch308_<n>)
+        crop = { 0.142, 0.080, 0.990, 0.951 },
+        bosses = { { "Rattlegore", -171.7, -137.1 }, { "Instructor Malicia", 2.0, -86.7 }, { "Doctor Theolen Krastinov", 95.4, -182.2 }, { "Lorekeeper Polkelt", -1.3, -274.9 }, { "Darkmaster Gandling", 0.0, -182.0 } },
+    },
+    -- Scholomance: Headmaster's Study
+    ["309"] = {
+        tiles = { 5332460, 5332464, 5332465, 5332466,
+                  5332467, 5332468, 5332469, 5332470,
+                  5332471, 5332461, 5332462, 5332463 },
+        cols = 4, w = 1002, h = 668,
+        region = { -66.32, 287.71, -174.12, 356.92 },
+        mask = "Cave309",
+        skulls = { { 673, 102 }, { 404, 542 }, { 675, 324 }, { 793, 200 } }, -- the painted skulls, covered (Media/BossMarks/Patch309_<n>)
+        crop = { 0.338, 0.021, 0.865, 0.987 },
+        -- Kormok (summoned) has no place of his own
+        bosses = { { "The Ravenian", 1.7, -103.3 }, { "Lord Alexei Barov", 91.0, -178.7 }, { "Lady Illucia Barov", -0.9, -266.0 }, { "Ras Frostwhisperer", -141.3, 25.1 } },
+    },
+    -- Stratholme: Crusader's Square
+    ["317"] = {
+        tiles = { 448322, 448326, 448327, 448328,
+                  448329, 448330, 448331, 448332,
+                  448333, 448323, 448324, 448325 },
+        cols = 4, w = 1002, h = 668,
+        region = { 3338.97, 3809.45, -3617.68, -2911.96 },
+        mask = "Cave317",
+        skulls = { { 604, 218 }, { 494, 122 }, { 736, 136 }, { 41, 341 }, { 204, 548 }, { 298, 273 }, { 272, 501 } }, -- the painted skulls, covered (Media/BossMarks/Patch317_<n>)
+        crop = { 0.010, 0.068, 0.948, 0.916 },
+        -- Hearthsinger Forresten, Timmy the Cruel and Postmaster Malown: Blizzard's journal places (cMaNGOS has Forresten far off, none for the other two)
+        bosses = { { "Hearthsinger Forresten", 3339.1, -3662.0 }, { "Timmy the Cruel", 3264.8, -3725.6 }, { "Malor the Zealous", 3126.8, -3621.1 }, { "Cannon Master Willey", 2937.3, -3573.6 }, { "Archivist Galford", 3103.4, -3456.0 }, { "Balnazzar", 3044.5, -3415.8 }, { "The Unforgiven", 3426.7, -3718.5 }, { "Crimson Hammersmith", 3003.7, -3571.2 }, { "Skul", 3486.8, -3603.6 }, { "Postmaster Malown", 3305.8, -3487.6 } },
+    },
+    -- Stratholme: The Gauntlet
+    ["318"] = {
+        tiles = { 448334, 448338, 448339, 448340,
+                  448341, 448342, 448343, 448344,
+                  448345, 448335, 448336, 448337 },
+        cols = 4, w = 1002, h = 668,
+        region = { 3498.97, 4169.45, -3967.68, -2961.96 },
+        mask = "Cave318",
+        skulls = { { 452, 134 }, { 568, 105 }, { 391, 137 }, { 677, 145 }, { 572, 309 }, { 746, 310 } }, -- the painted skulls, covered (Media/BossMarks/Patch318_<n>)
+        crop = { 0.314, 0.049, 0.856, 0.951 },
+        -- Magistrate Barthilas: Blizzard's journal place (cMaNGOS has him away from his gate)
+        bosses = { { "Baroness Anastari", 3715.8, -3855.3 }, { "Nerub'enkan", 3528.8, -3855.0 }, { "Maleki the Pallid", 3647.8, -4035.8 }, { "Magistrate Barthilas", 3532.1, -4060.9 }, { "Ramstein the Gorger", 3384.0, -4040.0 }, { "Baron Rivendare", 3336.3, -4035.8 }, { "Black Guard Swordsmith", 3706.2, -3820.7 }, { "Stonespine", 3615.0, -3841.9 } },
     },
 }

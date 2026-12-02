@@ -7,11 +7,19 @@ local _, NA = ...
 NA.DungeonMapData = {
   [33] = { zone=1421, zx=0.4480, zy=0.6780, center={-2210.2,176.1,108.3}, spread=179,
     {map="310", name="The Courtyard", sheet="1", cx=3072, cy=684, w=1024, h=683, zlo=76.2, zhi=102.8, fit={2.96216,0.14404,7021.22398,54.72148}, ctrl={{-2123.1,252.1,-9.9,-7.3},{-2259.4,222.6,-10.8,19.8},{-2258.0,202.6,31.4,-24.3},{-2297.3,275.3,-10.7,11.9}},
-      pins={{"entrance",0.705,0.605},{"level",0.145,0.864,"316",true},{"boss",0.67,0.715,3914,"Rethilgore",20,524,1},{"boss",0.279,0.598,4278,"Commander Springvale",24,3223,1},{"boss",0.327,0.447,3886,"Razorclaw the Butcher",22,524,1},{"boss",0.162,0.807,3887,"Baron Silverlaine",24,3222,1},{"boss",0.345,0.635,3864,"Fel Steed / Shadow Charger",20,1951,1}}},
+      pins={{"entrance",0.705,0.605},{"level",0.145,0.864,"316",true},{"boss",0.67,0.715,3914,"Rethilgore",20,524,1},{"boss",0.279,0.598,4278,"Commander Springvale",24,3223,1},{"boss",0.327,0.447,3886,"Razorclaw the Butcher",22,524,1},{"boss",0.345,0.635,3864,"Fel Steed / Shadow Charger",20,1951,1}}},
+    {map="311", name="Dining Hall", w=1024, h=683, fit=nil, -- Blizzard's own level (no older picture)
+      pins={{"boss",0.162,0.807,3887,"Baron Silverlaine",24,3222,1}}},
+    {map="312", name="The Vacant Den", w=1024, h=683, fit=nil, -- Blizzard's own level (no older picture)
+      pins={}},
+    {map="313", name="Lower Observatory", w=1024, h=683, fit=nil, -- Blizzard's own level (no older picture)
+      pins={{"boss",0.546,0.627,4274,"Fenrus the Devourer",25,2352,1}}},
+    {map="314", name="Upper Observatory", w=1024, h=683, fit=nil, -- Blizzard's own level (no older picture)
+      pins={}},
+    {map="315", name="Lord Godfrey's Chamber", sheet="1", cx=3072, cy=1368, w=1024, h=683, zlo=128.8, zhi=155.8, fit={3.70190,1.38356,8775.12093,2919.02659}, ctrl={{-2162.0,120.7,-0.5,-10.5},{-2152.4,76.8,0.5,2.8},{-2168.7,135.6,-0.1,7.8}},
+      pins={{"boss",0.59,0.533,3927,"Wolf Master Nandos",25,11179,1},{"boss",0.685,0.334,4275,"Archmage Arugal",26,2353,1},{"boss",0.492,0.71,4627,"Arugal's Voidwalker",25,1131,1}}},
     {map="316", name="The Wall Walk", sheet="1", cx=2048, cy=1368, w=1024, h=683, zlo=97.4, zhi=100.1, fit={4.17511,-0.94081,9334.50515,-2441.80512}, ctrl={{-2146.1,236.7,-0.0,0.0},{-2124.5,192.0,-0.0,0.0}},
       pins={{"level",0.239,0.745,"310",false},{"level",0.515,0.915,"315",true},{"boss",0.583,0.828,4279,"Odo the Blindwatcher",24,522,1},{"boss",0.63,0.525,3872,"Deathsworn Captain",25,3224,2}}},
-    {map="315", name="Lord Godfrey's Chamber", sheet="1", cx=3072, cy=1368, w=1024, h=683, zlo=128.8, zhi=155.8, fit={3.70190,1.38356,8775.12093,2919.02659}, ctrl={{-2162.0,120.7,-0.5,-10.5},{-2152.4,76.8,0.5,2.8},{-2168.7,135.6,-0.1,7.8}},
-      pins={{"boss",0.59,0.533,3927,"Wolf Master Nandos",25,11179,1},{"boss",0.685,0.334,4275,"Archmage Arugal",26,2353,1},{"boss",0.546,0.627,4274,"Fenrus the Devourer",25,2352,1},{"boss",0.492,0.71,4627,"Arugal's Voidwalker",25,1131,1}}},
   },
   [34] = { zone=1453, zx=0.5240, zy=0.7000, center={103.2,-117.3,-34.6}, spread=111,
     {map="225", name=nil, sheet="1", cx=2048, cy=2052, w=1024, h=683, zlo=-35.1, zhi=-33.9, fit={3.00979,-0.47737,535.94773,686.23201}, ctrl={{71.9,-142.6,24.3,-11.0},{105.8,-105.5,-5.3,-7.4},{134.4,-92.0,-19.0,3.2},{-0.7,-45.7,-0.0,7.6}},

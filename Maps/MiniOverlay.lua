@@ -82,7 +82,7 @@ end
 
 local function build()
     if frame then return end
-    frame = CreateFrame("Frame", "RunbookMiniOverlay", UIParent)
+    frame = CreateFrame("Frame", "CopilotMiniOverlay", UIParent)
     frame:SetFrameStrata("LOW") -- under menus, bags and tooltips
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -204,13 +204,13 @@ local function drawLayer(L, lv, k, maskFile) -- maskFile: the cave shape
             put(t, pt[2], pt[3], ps * k, ps * k)
             t:Show()
         end
-    else -- an older picture (no Blizzard map yet): no cave shape, the whole picture shows, not turned
+    else -- an older picture (no Blizzard map): not turned; Santiago Reyes' maps cut to the dungeon's shape, else all
         hideTiles(L)
         local S = DM.SHEET
         L.art:SetTexture(DM.SHEET_PATH:format(lv.sheet))
         L.art:SetTexCoord(lv.cx / S, (lv.cx + lv.w) / S, lv.cy / S, (lv.cy + lv.h) / S)
         put(L.art, lv.w / 2, lv.h / 2, lv.w * k, lv.h * k)
-        setMask(L, L.art, false)
+        setMask(L, L.art, maskFile ~= nil)
     end
 end
 
@@ -218,7 +218,8 @@ local function draw(lv)
     local DM = NA.DMap
     local s = size()
     -- the part of the picture shown: where the cave lies (Data/BlizzMaps.lua crop), else all of it
-    local c = lv.blizz and lv.blizz.crop or { 0, 0, 1, 1 }
+    local R = not lv.blizz and NA.ReyesMaps and NA.ReyesMaps[lv.map] -- Santiago Reyes' map: its own cut-out
+    local c = (lv.blizz and lv.blizz.crop) or (R and R.crop) or { 0, 0, 1, 1 }
     local cw, ch = (c[3] - c[1]) * lv.w, (c[4] - c[2]) * lv.h
     local mx, my = (c[1] + c[3]) / 2 * lv.w, (c[2] + c[4]) / 2 * lv.h
     turn = math.rad(angleOf(lv))
@@ -236,6 +237,7 @@ local function draw(lv)
     -- see-through, so a patch on top could not hide a skull - the patch fills the hole instead
     local maskFile = lv.blizz and lv.blizz.mask
     if maskFile and lv.blizz.skulls then maskFile = maskFile .. "G" end
+    if R then maskFile = R.mask end
     local base, light = layers[1], layers[2]
     drawLayer(base, lv, k, maskFile)
     base.frame:SetAlpha(alpha())
@@ -347,14 +349,14 @@ end
 -- the key: on / off (stays on for the next dungeons and after /reload until pressed again)
 function MO.Toggle()
     if not db().dmapMiniShown and not (NA.DMap and NA.DMap.Current and NA.DMap.Current()) then
-        UIErrorsFrame:AddMessage("Runbook: the see-through map works inside a dungeon or raid.", 1, 0.82, 0.2)
+        UIErrorsFrame:AddMessage("Copilot: the see-through map works inside a dungeon or raid.", 1, 0.82, 0.2)
         return
     end
     db().dmapMiniShown = not db().dmapMiniShown
     apply()
     if db().dmapMiniShown and not combatOK() then
-        UIErrorsFrame:AddMessage(inCombat and "Runbook: the see-through map comes back after the fight."
-            or "Runbook: the see-through map shows when a fight starts.", 1, 0.82, 0.2)
+        UIErrorsFrame:AddMessage(inCombat and "Copilot: the see-through map comes back after the fight."
+            or "Copilot: the see-through map shows when a fight starts.", 1, 0.82, 0.2)
     end
 end
 
@@ -392,9 +394,9 @@ function MO.ResetPosition()
 end
 
 -- the key binding (Bindings.xml)
-BINDING_HEADER_RUNBOOK = "Runbook"
-BINDING_NAME_RUNBOOK_MINIOVERLAY = "See-through dungeon map (show / hide)"
-function Runbook_ToggleMiniOverlay()
+BINDING_HEADER_COPILOT = "Copilot"
+BINDING_NAME_COPILOT_MINIOVERLAY = "See-through dungeon map (show / hide)"
+function Copilot_ToggleMiniOverlay()
     local ok, err = NA.SafeCall(MO.Toggle)
     if not ok then NA.LogError(err) end
 end

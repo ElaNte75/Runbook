@@ -87,6 +87,8 @@ local function pickLevel(x, y, z)
             if lv.zlo then
                 local lo, hi = lv.zlo - 20, lv.zhi + 20
                 dz = (z < lo and lo - z) or (z > hi and z - hi) or 0
+            elseif lv.blizz and not lv.fit then
+                dz = 25 -- a level only Blizzard draws (no heights known): the game's own map picks it (followGame)
             end
             local score = out * 300 + dz
             if i == levelIdx then curScore = score end
@@ -395,10 +397,25 @@ end
 
 -- ---------------------------------------------------------------- following the player
 local armed, initDone = true, false
+local gameLevel -- the level the game's own map last said we are on
 
 local function setLevel(i)
     levelIdx = i
     if overlay and overlay:IsShown() then DM.ShowLevel(i) end
+end
+
+-- the game knows which of its dungeon maps we are on (Blizzard's levels): follow it whenever it changes.
+-- Returns true while the game tells us the level (then position + height are not needed to pick it).
+local function followGame()
+    local id = C_Map and call(C_Map.GetBestMapForUnit, "player")
+    local found
+    if id then for j, lv in ipairs(levels) do if tonumber(lv.map) == id then found = j end end end
+    if not found then return false end
+    if found ~= gameLevel then
+        gameLevel, manual, initDone = found, false, true
+        if found ~= levelIdx then setLevel(found) end
+    end
+    return true
 end
 
 local function hyp(a, b) return math.sqrt(a * a + b * b) end
@@ -448,7 +465,8 @@ end
 local function tick()
     if not (data and levels) then return end
     local x, y, z, sigma, fixed, paused = NA.Locator.Get()
-    if x and db().dmapDot ~= false then trackLevel(x, y, z, fixed) end
+    local byGame = followGame()
+    if x and db().dmapDot ~= false and not byGame then trackLevel(x, y, z, fixed) end
     -- the latest position, for the small see-through map (Maps/MiniOverlay.lua)
     if x and db().dmapDot ~= false then DM.pos = DM.pos or {}; DM.pos.x, DM.pos.y, DM.pos.fixed = x, y, fixed else DM.pos = nil end
     if not (overlay and overlay:IsShown()) then return end
@@ -609,7 +627,7 @@ local function checkInstance()
         end
         if not levelIdx then for i, lv in ipairs(levels) do if canProject(lv) and not levelIdx then levelIdx = i end end end
         levelIdx = levelIdx or 1
-        manual, armed, initDone = false, true, false
+        manual, armed, initDone, gameLevel = false, true, false, nil
         ticker:Show()
         startLocator()
     end

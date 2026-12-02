@@ -1,5 +1,5 @@
 <Bindings>
-    <Binding name="RUNBOOK_MINIOVERLAY" header="RUNBOOK" category="ADDONS">
-        Runbook_ToggleMiniOverlay()
+    <Binding name="COPILOT_MINIOVERLAY" header="COPILOT" category="ADDONS">
+        Copilot_ToggleMiniOverlay()
     </Binding>
 </Bindings>
