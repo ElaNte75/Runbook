@@ -653,6 +653,8 @@ function DM.Current()
     if not (data and levels) then return nil end
     return levels[levelIdx], levels
 end
+-- for the party dots (Maps/Party.lua): the level our picture shows on the world map now, its picture and the overlay
+function DM.Shown() if overlay and overlay:IsShown() and levels and levels[levelIdx] then return levels[levelIdx], art, overlay end end
 DM.Project, DM.CanProject, DM.ClassColor, DM.PxPerYard = project, canProject, classColor, pxPerYard
 DM.ART_DIR = ART_DIR
 

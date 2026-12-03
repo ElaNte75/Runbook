@@ -379,6 +379,8 @@ function MO.Redraw()
     shownLv = nil
     if frame then place() end
 end
+-- for the party dots (Maps/Party.lua): the shown map, its level and how a picture pixel is placed on it
+function MO.Shown() if frame and frame:IsShown() and shownLv and spot then return frame, shownLv, spot end end
 -- options page: the level you are on now (its name) and its angle; set its angle
 function MO.CurrentLevel()
     local DM = NA.DMap

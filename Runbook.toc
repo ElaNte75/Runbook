@@ -22,6 +22,7 @@ Maps/MapWindow.lua
 Maps/MapQuests.lua
 Maps/BossMarks.lua
 Maps/MiniOverlay.lua
+Maps/Party.lua
 Share/Share.lua
 Share/Collect.lua
 UI/Tooltip.lua

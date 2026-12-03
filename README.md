@@ -9,6 +9,8 @@ It shows you where you are inside a dungeon, where the bosses stand, and who giv
 - Inside a dungeon, the map key opens the dungeon's own map: **Blizzard's own drawings** for every classic
   dungeon, and **Santiago Reyes' maps** (with his permission) for the WoW Forever dungeons.
 - A **"you are here" dot** in your class colour.
+- **Your party and raid members** too, each in their class colour (if they also have Runbook). Point at a dot
+  for the name. They show on the see-through map as well.
 - **Levels:** the map follows the game's own level when you take the stairs; small "Level 1, 2, ..." buttons
   let you look at the others.
 - **Boss marks** where each boss really stands. Point at one for its name, level and quests. Choose from nine
