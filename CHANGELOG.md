@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 (2026-12-03)
+
+**First release**
+- Dungeon map: press the map key inside a dungeon for its own map - Blizzard's own maps for every classic dungeon (all their levels), Santiago Reyes' maps for the WoW Forever dungeons.
+- A "you are here" dot in your class colour; the map changes level by itself as you move, with small "Level 1, 2..." buttons.
+- Boss marks where each boss really stands; point at one for its name, level and quests. Nine marks to choose from, size in the options.
+- See-through map: a small map cut to the dungeon's shape that stays on screen while you walk (own key, fight behaviour, size, visibility, rotation).
+- Dungeon quest givers marked on the world map and the minimap, with "(Dungeon)" / "(Raid)" next to their quests and tooltips listing them.
+- Flight paths on the zone maps.
+- Help improve the maps: the add-on passes on to other players where bosses stand and the corridors walked - no names, nothing about you. Can be turned off (General).
+
 ## Unreleased
 
 - The add-on no longer carries other add-ons' map pictures: dungeons use Blizzard's own maps, the WoW Forever
