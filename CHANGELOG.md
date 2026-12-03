@@ -83,7 +83,7 @@
   the small map.
 - See-through map: the Brightness setting is off for now (it lit the whole map, not only the floors).
 - Much more exact "you are here": each position is worked out from one fresh round of distances, and a
-  round whose distances do not agree is left out (idea from Forever Dungeon Routes' locator, MIT).
+  round whose distances do not agree is left out.
 - The dot no longer runs on past you or slides back when you stop, and comes to rest at once when you
   stand still.
 - Boss portraits removed from the map (a new way to show bosses is coming).

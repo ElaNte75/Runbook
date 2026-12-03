@@ -8,7 +8,7 @@ It shows you where you are inside a dungeon, where the bosses stand, and who giv
 ### Dungeon map
 - Inside a dungeon, the map key opens the dungeon's own map: **Blizzard's own drawings** for every classic
   dungeon, and **Santiago Reyes' maps** (with his permission) for the WoW Forever dungeons.
-- A **"you are here" dot** in your class colour, placed with Blizzard's own measures.
+- A **"you are here" dot** in your class colour.
 - **Levels:** the map follows the game's own level when you take the stairs; small "Level 1, 2, ..." buttons
   let you look at the others.
 - **Boss marks** where each boss really stands. Point at one for its name, level and quests. Choose from nine
@@ -38,13 +38,11 @@ where bosses stand before their fight, the quest objects and quest items used, a
 in dungeons. It sends no names and nothing about you. Future versions use these details to make the maps
 more exact. You can turn this off in the options (General).
 
-## Credits
-- Blizzard Entertainment: the game's own dungeon maps.
-- Santiago Reyes: the WoW Forever dungeon maps, used with his permission.
-- Leatrix: entrances, stairs, flight paths and zone levels.
-- The Questie team: quest data (GPL-3.0). QuestieDB is optional, used only to refresh the add-on's own copy.
-- cMaNGOS: boss places (GPL-3.0).
-- Checkov23 / Forever Dungeon Routes: where Blizzard's maps lie, and the idea for more exact positioning (MIT).
+## Special thanks
+- **Santiago Reyes** drew the maps of the dungeons that are new in WoW Forever and kindly let us show them in
+  this add-on, exactly as he made them (Atlas de Azeroth: Forever - sreyesmaps.com).
+- **The Questie team**: their quest database (QuestieDB, GPL-3.0) tells the add-on which quests are done in each
+  dungeon and raid, who gives them and where. QuestieDB is optional, used only to refresh the add-on's own copy.
 
 ## Licence
 GPL-3.0. See [LICENSE](LICENSE).

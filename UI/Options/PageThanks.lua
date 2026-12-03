@@ -1,19 +1,15 @@
 -- Options page "Special Thanks": the people and projects whose work the add-on is built on (maps, data).
 -- Each one is a little block: the name (gold) and, under it, what they gave (wrapped, as tall as it needs).
--- "Special thanks" = the ones the add-on is built on; "Also uses" = the rest we must / want to name.
--- Keep it true: who made what (see NOTES.md, licences before publishing).
+-- Only Santiago Reyes and the Questie team (the user's decision, 2026-12-03).
 local ADDON, NA = ...
 
 local SPECIAL = {
-    { "Santiago Reyes", "Maps of the dungeons new in WoW Forever", "Atlas de Azeroth: Forever - sreyesmaps.com" },
-    { "Leatrix", "Where the dungeon entrances, stairs and flight paths are, and the zone levels", "Leatrix Maps" },
-    { "Questie team", "All the quest data: which quests are done in a dungeon, who gives them and where", "QuestieDB - GPL-3.0" },
-}
-
-local ALSO = {
-    { "cMaNGOS", "Where the bosses stand in the classic dungeons", "classic-db - GPL-3.0" },
-    { "Checkov23", "Where Blizzard's dungeon maps lie in the game world", "ForeverDungeonRoutes - MIT" },
-    { "Blizzard Entertainment", "The game's own maps and flight-path signs" },
+    { "Santiago Reyes", "He drew the maps of the dungeons that are new in WoW Forever, and kindly let us show them in this "
+        .. "add-on. They are shown exactly as he made them. Without his work these dungeons would have no map at all.",
+        "Atlas de Azeroth: Forever - sreyesmaps.com" },
+    { "Questie team", "Their quest database tells the add-on which quests are done inside each dungeon and raid, who gives "
+        .. "them and where they stand. Their open work helps countless players and add-ons.",
+        "QuestieDB - GPL-3.0" },
 }
 
 local NAME_GAP, LINE_GAP, BLOCK_GAP = 3, 2, 12
@@ -53,9 +49,6 @@ NA.Options.AddPage("thanks", "Special Thanks", function(parent)
 
     st:Add(W.Section(parent, "Maps and data"), "section")
     for _, c in ipairs(SPECIAL) do st:Add(credit(W, parent, width, c), "note") end
-
-    st:Add(W.Section(parent, "Also uses"), "section")
-    for _, c in ipairs(ALSO) do st:Add(credit(W, parent, width, c, true), "note") end
 
     return function() end
 end)
