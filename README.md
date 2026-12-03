@@ -39,10 +39,12 @@ in dungeons. It sends no names and nothing about you. Future versions use these 
 more exact. You can turn this off in the options (General).
 
 ## Credits
-- Dungeon maps: Blizzard Entertainment.
-- WoW Forever dungeon maps: Santiago Reyes, used with his permission.
-- More exact positioning: an idea from Forever Dungeon Routes' locator (MIT).
-- QuestieDB (optional), used only to refresh the add-on's own dungeon-quest data.
+- Blizzard Entertainment: the game's own dungeon maps.
+- Santiago Reyes: the WoW Forever dungeon maps, used with his permission.
+- Leatrix: entrances, stairs, flight paths and zone levels.
+- The Questie team: quest data (GPL-3.0). QuestieDB is optional, used only to refresh the add-on's own copy.
+- cMaNGOS: boss places (GPL-3.0).
+- Checkov23 / Forever Dungeon Routes: where Blizzard's maps lie, and the idea for more exact positioning (MIT).
 
 ## Licence
 GPL-3.0. See [LICENSE](LICENSE).
