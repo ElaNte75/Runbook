@@ -24,7 +24,7 @@ local function keyText(key)
     return (GetBindingText and GetBindingText(key)) or key
 end
 
-local function say(msg) UIErrorsFrame:AddMessage("Dungeon Copilot: " .. msg, 1, 0.82, 0.2) end
+local function say(msg) UIErrorsFrame:AddMessage("Runbook: " .. msg, 1, 0.82, 0.2) end
 
 -- write the key for the command (and take the command's old keys away); save into the game's key set
 local function bind(command, key)
@@ -37,7 +37,7 @@ local function bind(command, key)
     return true
 end
 
-StaticPopupDialogs["DUNGEONCOPILOT_REBIND"] = {
+StaticPopupDialogs["RUNBOOK_REBIND"] = {
     text = "%s already does: %s\n\nUse it for this instead?",
     button1 = YES or "Yes",
     button2 = NO or "No",
@@ -73,7 +73,7 @@ local function capture(command, done)
         local old = GetBindingAction(key)
         if old and old ~= "" and old ~= command then
             local name = _G["BINDING_NAME_" .. old] or old
-            StaticPopup_Show("DUNGEONCOPILOT_REBIND", keyText(key), name, { command = command, key = key, done = done })
+            StaticPopup_Show("RUNBOOK_REBIND", keyText(key), name, { command = command, key = key, done = done })
             return
         end
         if bind(command, key) and done then done() end

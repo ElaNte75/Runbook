@@ -1,11 +1,11 @@
 ## Interface: 16001
-## Title: Dungeon Copilot
+## Title: Runbook
 ## Notes: Dungeon & Raid Companion: dungeon maps with your position, bosses and quests, dungeon quest givers, flight paths.
 ## Version: 0.1.0
-## SavedVariables: DungeonCopilotDB, DungeonCopilotExportDB, DungeonCopilotShareDB
+## SavedVariables: RunbookDB, RunbookExportDB, RunbookShareDB
 ## OptionalDeps: QuestieDB
 ## AddonCompartmentFunc: NewAddonDQG_OnCompartmentClick
-## IconTexture: Interface\AddOns\DungeonCopilot\Media\Icons\DungeonCopilot.tga
+## IconTexture: Interface\AddOns\Runbook\Media\Icons\Runbook.tga
 
 Core/Init.lua
 Data/DungeonData.lua

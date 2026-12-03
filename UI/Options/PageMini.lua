@@ -19,8 +19,8 @@ NA.Options.AddPage("seethrough", "See-through Map", function(parent)
 
     st:Add(W.Section(parent, "Key"), "section")
     local keyRow = st:Add(W.Row(parent, "Show / hide"), "row")
-    add(keyRow:SetControl(W.KeyBinder(keyRow, "DUNGEONCOPILOT_MINIOVERLAY")))
-    st:Add(W.Note(parent, "Press \"Set key\", then the key you want. It is also saved in the game's Key Bindings (AddOns > Dungeon Copilot)."), "note")
+    add(keyRow:SetControl(W.KeyBinder(keyRow, "RUNBOOK_MINIOVERLAY")))
+    st:Add(W.Note(parent, "Press \"Set key\", then the key you want. It is also saved in the game's Key Bindings (AddOns > Runbook)."), "note")
 
     st:Add(W.Section(parent, "When it shows"), "section")
     st:Add(add(W.Checkbox(parent, "Open by itself in a dungeon",

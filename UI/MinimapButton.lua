@@ -1,7 +1,7 @@
 -- UI: the add-on's button on the edge of the minimap (click: open / close the options window,
 -- drag: move it around the minimap). The add-on is always in the game's add-on menu next to the
 -- minimap, so this button is OFF by default; the General options page shows it.
--- It wears the add-on's own icon (Media/Icons/DungeonCopilot.tga: round, with its own rim, so no extra border).
+-- It wears the add-on's own icon (Media/Icons/Runbook.tga: round, with its own rim, so no extra border).
 -- Settings: minimapButton (false), minimapButtonAngle (degrees, nil = default).
 local ADDON, NA = ...
 
@@ -49,7 +49,7 @@ local function create()
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetSize(30, 30)
     button.icon:SetPoint("CENTER", 0, 0)
-    button.icon:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\Icons\\DungeonCopilot")
+    button.icon:SetTexture("Interface\\AddOns\\" .. ADDON .. "\\Media\\Icons\\Runbook")
 
     button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 

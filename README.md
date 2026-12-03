@@ -1,4 +1,4 @@
-# Dungeon Copilot
+# Runbook
 
 A dungeon and raid companion for **WoW Forever** (classic dungeons, plus the Forever-only ones).
 It shows you where you are inside a dungeon, where the bosses stand, and who gives the dungeon quests.

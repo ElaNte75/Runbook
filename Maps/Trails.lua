@@ -1,7 +1,7 @@
 -- Walked trails: inside a dungeon that has a map, where the player really walked (sure positions only), kept per
 -- instance and level. Later turned into extra "rubber sheet" points for the map pictures (_tools/make_trailctrl.py)
 -- so the "you are here" dot follows the drawn corridors better. Nothing is shown or printed; no names, no times.
--- Saved: DungeonCopilotDB.trails = { v = 1, ["<instance id>"] = { ["<level map>"] = { "<segment>", ... } } }
+-- Saved: RunbookDB.trails = { v = 1, ["<instance id>"] = { ["<level map>"] = { "<segment>", ... } } }
 --   segment = one continuous walk: "x,y x,y ..." in half yards (screen yards x east, y south, times 2, whole numbers)
 local ADDON, NA = ...
 

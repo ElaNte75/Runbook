@@ -2,7 +2,7 @@
 -- needs nothing else to run. Used only:
 --   * when the add-on has no copy yet (Data/DungeonData.lua missing), or
 --   * on "/dqg export" (to refresh the copy after the game / QuestieDB changed).
--- The copy goes into the saved table DungeonCopilotExportDB; after a /reload it is turned into
+-- The copy goes into the saved table RunbookExportDB; after a /reload it is turned into
 -- Data/DungeonData.lua (the saved text, renamed). QuestieDB data: GPL-3.0 (Questie team).
 --
 -- The copy (NA.DungeonData):
@@ -219,7 +219,7 @@ function EX.Run(done)
         for key in pairs(data.places) do keys[#keys + 1] = key end
         for _, key in ipairs(keys) do pcall(place, key, data.places[key]) end
         running = false
-        DungeonCopilotExportDB = data
+        RunbookExportDB = data
         local nq, ng = 0, 0
         for _ in pairs(data.quests) do nq = nq + 1 end
         for _ in pairs(data.givers) do ng = ng + 1 end
