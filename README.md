@@ -15,11 +15,14 @@ It shows you where you are inside a dungeon, where the bosses stand, and who giv
   let you look at the others.
 - **Boss marks** where each boss really stands. Point at one for its name, level and quests. Choose from nine
   marks and set their size.
+- **Quest objects:** a mark on the books, papers, chests and other things a quest needs inside the dungeon.
+  Point at one for its name, its quests and whether each is in your log or done. Show only the quests you have
+  now, or all of them; choose from six marks and set their size.
 - Right-click outside the map to see where the dungeon is in the world.
 
 ### See-through map
 - A small map you can keep open while you walk. It shows only the cave and halls, with no parchment around them.
-  Your dot, the stairs and the boss marks are on it, and clicks go through it.
+  Your dot, your group, the stairs, the boss marks and the quest objects are on it, and clicks go through it.
 - Its own key. You choose whether it hides or stays in a fight and whether it opens by itself in a dungeon.
   You also set its size, visibility, rotation and dot size. Hold Shift and drag to move it.
 
