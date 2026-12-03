@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3 (2026-12-03)
+
+**New**
+- Quest objects on the dungeon maps: books, papers, chests and other things a quest needs inside a dungeon get a mark on the big and the see-through map. Point at one for its name, its quests and whether each is in your log or done. Show only the quests you have now (default) or all; six marks to choose from; size for each map.
+- Party and raid members on the dungeon maps: group members who also have Runbook show as dots in their class colour, name on hover.
+- New add-on icon: a leather book with a gold compass.
+**Changed**
+- Special Thanks page: Santiago Reyes and the Questie team.
+- Option lists are now wide enough for their longest entry.
+- Smaller download: unused pictures and the old trail recorder removed.
+
 ## 0.1.2 (2026-12-03)
 
 **First release**
