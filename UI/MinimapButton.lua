@@ -39,7 +39,7 @@ end
 
 local function create()
     if button or not Minimap then return end
-    button = CreateFrame("Button", "NewAddonDQGMinimapButton", Minimap)
+    button = CreateFrame("Button", "RunbookMinimapButton", Minimap)
     button:SetSize(32, 32)
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)

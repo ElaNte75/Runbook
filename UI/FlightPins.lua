@@ -9,7 +9,7 @@ local ADDON, NA = ...
 local FP = {}
 NA.FlightPins = FP
 
-local TEMPLATE = "NewAddonFlightPointPinTemplate"
+local TEMPLATE = "RunbookFlightPointPinTemplate"
 local SIZE = 20
 -- per faction letter: the game's sign, the colour of the name in the tooltip
 local SIGN = { A = "TaxiNode_Alliance", H = "TaxiNode_Horde", N = "TaxiNode_Neutral" }
@@ -97,7 +97,7 @@ local function attach()
     if not (WorldMapFrame and WorldMapFrame.AddDataProvider and MapCanvasPinMixin and MapCanvasDataProviderMixin) then
         return false
     end
-    NewAddonFlightPointPinMixin = CreateFromMixins(MapCanvasPinMixin, Pin)
+    RunbookFlightPointPinMixin = CreateFromMixins(MapCanvasPinMixin, Pin)
     local provider = CreateFromMixins(MapCanvasDataProviderMixin, Provider)
     WorldMapFrame:AddDataProvider(provider)
     FP.provider = provider

@@ -44,7 +44,7 @@ local function build()
     local W = NA.Widgets
     local C = W.colors
 
-    local f = CreateFrame("Frame", "NewAddonDungeonGiversOptions", UIParent)
+    local f = CreateFrame("Frame", "RunbookDungeonGiversOptions", UIParent)
     f:SetSize(WIDTH, HEIGHT)
     Opt.frame = f
     Opt.RestorePosition()
@@ -55,7 +55,7 @@ local function build()
     f:EnableMouse(true)
     f:Hide()
     W.Fill(f, C.frameBg)
-    if UISpecialFrames then table.insert(UISpecialFrames, "NewAddonDungeonGiversOptions") end -- Esc closes it
+    if UISpecialFrames then table.insert(UISpecialFrames, "RunbookDungeonGiversOptions") end -- Esc closes it
 
     -- title bar (drag here to move the window)
     local header = CreateFrame("Frame", nil, f)
@@ -268,4 +268,4 @@ SlashCmdList["NEWADDONDQG"] = function(msg)
 end
 
 -- the game's add-on menu (top-right of the minimap area); see the .toc
-function NewAddonDQG_OnCompartmentClick() Opt.Toggle() end
+function Runbook_OnCompartmentClick() Opt.Toggle() end

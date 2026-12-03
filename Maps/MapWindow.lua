@@ -661,17 +661,6 @@ function DM.ShownName()
     if overlay and overlay:IsShown() and data then return data.name end
 end
 
--- the level we follow the player on (instance id, level map key) when a spot (screen yards) lies on its picture;
--- nil while the player picked a level by hand or the level has no position fit (Maps/Trails.lua)
-function DM.TrackedLevel(x, y)
-    if not (data and levels) or manual or not initDone then return nil end
-    local lv = levels[levelIdx]
-    if not (lv and canProject(lv)) then return nil end
-    local u, v = project(lv, x, y)
-    if u < -0.05 or u > 1.05 or v < -0.05 or v > 1.05 then return nil end
-    return instId, lv.map
-end
-
 function DM.Toggle()
     if WorldMapFrame then ToggleWorldMap() end
 end

@@ -161,7 +161,7 @@ local function drawLayer(L, lv, k, maskFile) -- maskFile: the cave shape
         tex:ClearAllPoints()
         tex:SetPoint("CENTER", frame, "CENTER", x, y)
         tex:SetSize(w, h)
-        -- (only when turned, or turned before: the older pictures use part of a sheet, which a rotation would reset)
+        -- (only when turned, or turned before: a rotation resets the texture coordinates)
         if tex.SetRotation and (turn ~= 0 or tex.turned) then tex:SetRotation(-turn); tex.turned = turn ~= 0 end
     end
     if maskFile then

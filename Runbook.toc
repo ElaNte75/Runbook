@@ -4,7 +4,7 @@
 ## Version: 0.1.0
 ## SavedVariables: RunbookDB, RunbookExportDB, RunbookShareDB
 ## OptionalDeps: QuestieDB
-## AddonCompartmentFunc: NewAddonDQG_OnCompartmentClick
+## AddonCompartmentFunc: Runbook_OnCompartmentClick
 ## IconTexture: Interface\AddOns\Runbook\Media\Icons\Runbook.tga
 
 Core/Init.lua
@@ -19,7 +19,6 @@ Data/BlizzMaps.lua
 Data/ReyesMaps.lua
 Maps/Locator.lua
 Maps/MapWindow.lua
-Maps/Trails.lua
 Maps/MapQuests.lua
 Maps/BossMarks.lua
 Maps/MiniOverlay.lua

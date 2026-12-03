@@ -152,6 +152,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         RunbookDB.dmapOwnDot = nil -- removed feature (own dot outside dungeons)
         RunbookDB.dmapStyle = nil -- removed feature ("Precise" map style)
         RunbookDB.dmapBossIcon = nil -- replaced by dmapBossMark (other default)
+        RunbookDB.trails = nil -- removed feature (walked-trail recording; Share collects corridors now)
         NA.db = RunbookDB
     elseif event == "PLAYER_LOGIN" then
         for _, fn in ipairs(initCallbacks) do

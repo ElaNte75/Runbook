@@ -7,7 +7,7 @@ local ADDON, NA = ...
 local WP = {}
 NA.WorldMapPins = WP
 
-local TEMPLATE = "NewAddonDungeonGiverPinTemplate"
+local TEMPLATE = "RunbookDungeonGiverPinTemplate"
 local NEAR = 0.012 -- the same giver's spots closer than this (part of the map) show once
 -- setting groupNearby (on): givers this close together (part of the map) share ONE mark, placed
 -- in their middle; its tooltip says how many dungeon quests are there and which.
@@ -131,7 +131,7 @@ local function attach()
     if not (WorldMapFrame and WorldMapFrame.AddDataProvider and MapCanvasPinMixin and MapCanvasDataProviderMixin) then
         return false
     end
-    NewAddonDungeonGiverPinMixin = CreateFromMixins(MapCanvasPinMixin, Pin)
+    RunbookDungeonGiverPinMixin = CreateFromMixins(MapCanvasPinMixin, Pin)
     local provider = CreateFromMixins(MapCanvasDataProviderMixin, Provider)
     WorldMapFrame:AddDataProvider(provider)
     WP.provider = provider
