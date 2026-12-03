@@ -45,6 +45,37 @@ NA.Options.AddPage("dungeonmap", "Dungeon Map", function(parent)
         function(v) NA.db.dmapLinkSize = v; NA.DMap.Redraw() end,
         nil, { majorEvery = 8 })))
 
+    -- quest objects (Maps/QuestObjects.lua)
+    local QO = NA.QObjMarks
+    if QO then
+        st:Add(W.Section(parent, "Quest objects"), "section")
+        st:Add(add(W.Checkbox(parent, "Show quest objects",
+            "Things you use for a quest inside the dungeon (a book, a paper, a chest...) and places where you use a quest item from your bags. Point at one: its name, its quests and whether each is in your log or done.",
+            function() return NA.db.dmapQObj ~= false end,
+            function(v) NA.db.dmapQObj = v; QO.Redraw() end)), "row")
+        local whichRow = st:Add(W.Row(parent, "Which ones"), "row")
+        add(whichRow:SetControl(W.Dropdown(whichRow, {
+                { key = "mine", label = "Only quests I have now" },
+                { key = "all", label = "All" },
+            },
+            function() return NA.db.dmapQObjAll == true and "all" or "mine" end,
+            function(v) NA.db.dmapQObjAll = (v == "all"); QO.Redraw() end)))
+        local qmarks = {}
+        for _, m in ipairs(QO.MARKS) do
+            qmarks[#qmarks + 1] = { key = m.key, label = QO.Icon(m.key, 18) .. "  " .. m.label }
+        end
+        local qmarkRow = st:Add(W.Row(parent, "Quest object mark"), "row")
+        add(qmarkRow:SetControl(W.Dropdown(qmarkRow, qmarks,
+            function() return NA.db.dmapQObjMark or "gear" end,
+            function(v) NA.db.dmapQObjMark = v; QO.Redraw() end)))
+        local qsizeRow = st:Add(W.Row(parent, "Quest object mark size"), "row")
+        add(qsizeRow:SetControl(W.Slider(qsizeRow, 12, 64, 1, " px",
+            function() return tonumber(NA.db.dmapQObjSize) or 22 end,
+            function(v) NA.db.dmapQObjSize = v end,
+            nil, { majorEvery = 8 })))
+        st:Add(W.Note(parent, "Shown on the levels where the add-on can place them. The same mark shows on the see-through map (its size is set there)."), "note")
+    end
+
     st:Add(W.Section(parent, "You are here"), "section")
     st:Add(add(W.Checkbox(parent, "Show the dot",
         "Inside a dungeon the game gives no position, so the add-on measures it with the game's navigation (it briefly borrows the pin you are tracking and gives it back). Off: the map only shows the pictures.",

@@ -85,6 +85,11 @@ local defaults = {
     dmapMiniAuto = false,    -- opens by itself when you enter a dungeon
     dmapMiniLock = false,    -- can't be moved (not even with Shift)
     dmapQuests = true,       -- dungeon quests in the boss tooltips of the dungeon map (Maps/MapQuests.lua)
+    dmapQObj = true,         -- quest objects on the dungeon maps (Maps/QuestObjects.lua)
+    dmapQObjAll = false,     -- false = only for quests in your log, true = all of them
+    dmapQObjMark = "gear",   -- which mark (Media/QuestObjects/Mark_<key>)
+    dmapQObjSize = 22,       -- px, on the big map
+    dmapMiniQObjSize = 14,   -- px, on the see-through map
     -- Outdoor Maps page
     showFlightPaths = true,       -- flight points on the zone maps (UI/FlightPins.lua): yours + both factions'
     showFlightPathsOther = false, -- ...and the other faction's

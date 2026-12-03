@@ -57,6 +57,11 @@ NA.Options.AddPage("seethrough", "See-through Map", function(parent)
         function() return tonumber(NA.db.dmapMiniBossSize) or 18 end,
         function(v) NA.db.dmapMiniBossSize = v; changed() end,
         nil, { majorEvery = 8 })))
+    local qobjRow = st:Add(W.Row(parent, "Quest object mark size"), "row")
+    add(qobjRow:SetControl(W.Slider(qobjRow, 8, 48, 1, " px",
+        function() return tonumber(NA.db.dmapMiniQObjSize) or 14 end,
+        function(v) NA.db.dmapMiniQObjSize = v end,
+        nil, { majorEvery = 8 })))
     st:Add(W.Note(parent, "Size: the longer side of the map. Visibility: how much the map covers what is behind it. Your dot always stays clear."), "note")
 
     st:Add(W.Section(parent, "Rotation"), "section")

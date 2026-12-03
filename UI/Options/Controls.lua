@@ -37,6 +37,18 @@ function W.Dropdown(parent, items, get, set, width, opts)
     W.Fill(popup, C.popupBg)
     W.Outline(popup, C.border)
     popup:Hide()
+    -- a column is as wide as its longest item needs (never narrower than asked)
+    local probe = W.Text(popup, S.font, C.text)
+    for _, it in ipairs(items) do
+        local w
+        if it.pre and opts.preW then
+            probe:SetText(it.name or it.label); w = opts.preW + probe:GetStringWidth()
+        else
+            probe:SetText(it.label); w = probe:GetStringWidth()
+        end
+        COL_W = math.max(COL_W, math.ceil(w) + 18)
+    end
+    probe:SetText(""); probe:Hide()
     local MAX = opts.maxRows
     local scrolls = MAX and #items > MAX
     local columns = MAX and 1 or math.ceil(#items / PER_COLUMN)

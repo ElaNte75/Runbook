@@ -17,12 +17,14 @@ Data/ZoneLevels.lua
 Data/DungeonMapData.lua
 Data/BlizzMaps.lua
 Data/ReyesMaps.lua
+Data/QuestObjects.lua
 Maps/Locator.lua
 Maps/MapWindow.lua
 Maps/MapQuests.lua
 Maps/BossMarks.lua
 Maps/MiniOverlay.lua
 Maps/Party.lua
+Maps/QuestObjects.lua
 Share/Share.lua
 Share/Collect.lua
 UI/Tooltip.lua
