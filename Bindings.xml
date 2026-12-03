@@ -1,5 +1,5 @@
 <Bindings>
-    <Binding name="COPILOT_MINIOVERLAY" header="COPILOT" category="ADDONS">
-        Copilot_ToggleMiniOverlay()
+    <Binding name="DUNGEONCOPILOT_MINIOVERLAY" header="DUNGEONCOPILOT" category="ADDONS">
+        DungeonCopilot_ToggleMiniOverlay()
     </Binding>
 </Bindings>

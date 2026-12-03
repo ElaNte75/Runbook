@@ -82,7 +82,7 @@ end
 
 local function build()
     if frame then return end
-    frame = CreateFrame("Frame", "CopilotMiniOverlay", UIParent)
+    frame = CreateFrame("Frame", "DungeonCopilotMiniOverlay", UIParent)
     frame:SetFrameStrata("LOW") -- under menus, bags and tooltips
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -363,14 +363,14 @@ end
 -- the key: on / off (stays on for the next dungeons and after /reload until pressed again)
 function MO.Toggle()
     if not db().dmapMiniShown and not (NA.DMap and NA.DMap.Current and NA.DMap.Current()) then
-        UIErrorsFrame:AddMessage("Copilot: the see-through map works inside a dungeon or raid.", 1, 0.82, 0.2)
+        UIErrorsFrame:AddMessage("Dungeon Copilot: the see-through map works inside a dungeon or raid.", 1, 0.82, 0.2)
         return
     end
     db().dmapMiniShown = not db().dmapMiniShown
     apply()
     if db().dmapMiniShown and not combatOK() then
-        UIErrorsFrame:AddMessage(inCombat and "Copilot: the see-through map comes back after the fight."
-            or "Copilot: the see-through map shows when a fight starts.", 1, 0.82, 0.2)
+        UIErrorsFrame:AddMessage(inCombat and "Dungeon Copilot: the see-through map comes back after the fight."
+            or "Dungeon Copilot: the see-through map shows when a fight starts.", 1, 0.82, 0.2)
     end
 end
 
@@ -408,9 +408,9 @@ function MO.ResetPosition()
 end
 
 -- the key binding (Bindings.xml)
-BINDING_HEADER_COPILOT = "Copilot"
-BINDING_NAME_COPILOT_MINIOVERLAY = "See-through dungeon map (show / hide)"
-function Copilot_ToggleMiniOverlay()
+BINDING_HEADER_DUNGEONCOPILOT = "Dungeon Copilot"
+BINDING_NAME_DUNGEONCOPILOT_MINIOVERLAY = "See-through dungeon map (show / hide)"
+function DungeonCopilot_ToggleMiniOverlay()
     local ok, err = NA.SafeCall(MO.Toggle)
     if not ok then NA.LogError(err) end
 end

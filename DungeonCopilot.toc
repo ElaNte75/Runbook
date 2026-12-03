@@ -1,11 +1,11 @@
 ## Interface: 16001
-## Title: Copilot
+## Title: Dungeon Copilot
 ## Notes: Dungeon & Raid Companion: dungeon maps with your position, bosses and quests, dungeon quest givers, flight paths.
 ## Version: 0.1.0
-## SavedVariables: CopilotDB, CopilotExportDB, CopilotShareDB
+## SavedVariables: DungeonCopilotDB, DungeonCopilotExportDB, DungeonCopilotShareDB
 ## OptionalDeps: QuestieDB
 ## AddonCompartmentFunc: NewAddonDQG_OnCompartmentClick
-## IconTexture: Interface\AddOns\Copilot\Media\Icons\Copilot.tga
+## IconTexture: Interface\AddOns\DungeonCopilot\Media\Icons\DungeonCopilot.tga
 
 Core/Init.lua
 Data/DungeonData.lua

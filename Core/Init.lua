@@ -6,7 +6,7 @@
 local ADDON, NA = ...
 
 NA.name = ADDON
-NA.title = "Copilot"
+NA.title = "Dungeon Copilot"
 NA.errors = {}
 -- our own marks (NOT the game's dungeon swirl: that one means "dungeon entrance here");
 -- the player picks one in the options (setting iconStyle)
@@ -145,14 +145,14 @@ frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON then
-        CopilotDB = CopilotDB or {}
+        DungeonCopilotDB = DungeonCopilotDB or {}
         for k, v in pairs(defaults) do
-            if CopilotDB[k] == nil then CopilotDB[k] = v end
+            if DungeonCopilotDB[k] == nil then DungeonCopilotDB[k] = v end
         end
-        CopilotDB.dmapOwnDot = nil -- removed feature (own dot outside dungeons)
-        CopilotDB.dmapStyle = nil -- removed feature ("Precise" map style)
-        CopilotDB.dmapBossIcon = nil -- replaced by dmapBossMark (other default)
-        NA.db = CopilotDB
+        DungeonCopilotDB.dmapOwnDot = nil -- removed feature (own dot outside dungeons)
+        DungeonCopilotDB.dmapStyle = nil -- removed feature ("Precise" map style)
+        DungeonCopilotDB.dmapBossIcon = nil -- replaced by dmapBossMark (other default)
+        NA.db = DungeonCopilotDB
     elseif event == "PLAYER_LOGIN" then
         for _, fn in ipairs(initCallbacks) do
             local ok, err = NA.SafeCall(fn)

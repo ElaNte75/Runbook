@@ -1,7 +1,7 @@
 -- Shared map data: what players' games learn in dungeons (where a boss stands, quest objects, the corridors walked)
 -- is kept here and passed on from game to game, so the add-on's maps can be made more exact over time.
 -- Runs in the background: nothing is shown and nothing the player sees depends on it. No character names are
--- sent: each game has a random token (CopilotShareDB.me) so the same report is not counted twice.
+-- sent: each game has a random token (DungeonCopilotShareDB.me) so the same report is not counted twice.
 -- The records are read later from the SavedVariables file (_tools/share_report.py) and used to correct the data.
 -- Transport: add-on messages in a chat channel nobody sees (and the guild); every game keeps what it hears and passes
 -- it on now and then, so records travel from player to player. Collectors: Share/Collect.lua.
@@ -11,14 +11,14 @@ local ADDON, NA = ...
 local SH = {}
 NA.Share = SH
 
-local PREFIX = "CopilotD"
-local CHANNEL = "CopilotData"
+local PREFIX = "DungeonCopilotD"
+local CHANNEL = "DungeonCopilotData"
 local VERSION = "1"
 local MAX_RECORDS = 20000
 local SEND_EVERY = 2.5   -- s between two messages (the game limits add-on messages)
 local RELAY_EVERY = 12   -- s between two passed-on records when we have nothing of our own to send
 
-local db             -- CopilotShareDB
+local db             -- DungeonCopilotShareDB
 local queue = {}     -- our own new records, waiting to be sent
 local ready = false
 
@@ -125,8 +125,8 @@ ev:SetScript("OnEvent", function(_, _, prefix, msg)
 end)
 
 NA.OnInit(function()
-    CopilotShareDB = type(CopilotShareDB) == "table" and CopilotShareDB or {}
-    db = CopilotShareDB
+    DungeonCopilotShareDB = type(DungeonCopilotShareDB) == "table" and DungeonCopilotShareDB or {}
+    db = DungeonCopilotShareDB
     db.recs = type(db.recs) == "table" and db.recs or {}
     db.order = type(db.order) == "table" and db.order or {}
     db.head = tonumber(db.head) or 1
