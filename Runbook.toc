@@ -36,6 +36,7 @@ UI/MapTitle.lua
 UI/Pins.xml
 UI/MinimapPins.lua
 UI/NameplateMarks.lua
+UI/ThreatPlates.lua
 UI/MinimapButton.lua
 UI/DialogMarks.lua
 UI/Options/Widgets.lua
@@ -48,5 +49,6 @@ UI/Options/PageMarking.lua
 UI/Options/PageGeneral.lua
 UI/Options/PageMap.lua
 UI/Options/PageMini.lua
+UI/Options/PageCombat.lua
 UI/Options/PageOutdoor.lua
 UI/Options/PageThanks.lua

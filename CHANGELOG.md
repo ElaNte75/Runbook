@@ -2,6 +2,10 @@
 
 ## Next version (not released yet)
 
+**New**
+- Combat page in the options. Threat on enemy NPCs: your threat in % above the name of every enemy in the fight,
+  coloured for your role (tank colours turned around; the role is found by itself or set by you). Can stay hidden
+  when you are not in a group. Also: keep nameplates from covering each other.
 **Fixed**
 - Party dots: you no longer see yourself as a second dot when you are in a group.
 - Dungeon map: standing on the edge between two levels no longer makes the map flip back and forth.

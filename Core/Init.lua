@@ -53,6 +53,10 @@ local defaults = {
     showMode = "now",       -- Data/Index.lua Mode(): "now" / "faction" / "all"
     showAllNpcNames = false,    -- (game's plates off) also the names of friendly NPCs that give no dungeon quest
     showFriendlyPlates = false, -- false: the game's friendly-NPC plate is kept invisible and the mark stands next to the NAME (UI/NameplateMarks.lua)
+    showThreat = false,     -- threat numbers above enemy NPCs' names (UI/ThreatPlates.lua, page Combat)
+    threatRole = "auto",    -- threat colours: "auto" (group role, else stance) / "tank" / "dps"
+    threatSoloHide = false, -- no threat numbers when not in a group
+    stackPlates = false,    -- the game's stacking nameplates (nameplateMotion 1) while on
     groupNearby = true,     -- world map: givers close together share one mark (UI/WorldMapPins.lua)
     iconStyle = "Classic",  -- NA.ICONS
     sizeMinimap = 16,       -- px, NA.SIZE_MIN..NA.SIZE_MAX
@@ -154,6 +158,7 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         for k, v in pairs(defaults) do
             if RunbookDB[k] == nil then RunbookDB[k] = v end
         end
+        RunbookDB.threatTank = nil -- replaced by threatRole
         RunbookDB.dmapOwnDot = nil -- removed feature (own dot outside dungeons)
         RunbookDB.dmapStyle = nil -- removed feature ("Precise" map style)
         RunbookDB.dmapBossIcon = nil -- replaced by dmapBossMark (other default)

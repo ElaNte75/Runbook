@@ -34,6 +34,14 @@ It shows you where you are inside a dungeon, where the bosses stand, and who giv
 ### Outdoor maps
 - Flight paths on the zone maps.
 
+### Combat
+- **Threat on enemy NPCs:** above the name of every enemy in the fight, how much of its attention (threat) is on
+  you, in %. Damage / healer: green safe, yellow close to pulling it, red it is attacking you. Tank: the other way
+  round. The role is found by itself (group role, or Defensive Stance / Bear Form / Righteous Fury), or set it.
+  In a fight the game shows add-ons the exact threat only of your target: the other enemies show their number with
+  two colours (on you / not on you). Can stay hidden when you play alone.
+- **Nameplates that don't cover each other:** turns on the game's own stacking nameplates.
+
 ## Options
 Open them from the minimap button, the add-on list, or with `/dqg`.
 
