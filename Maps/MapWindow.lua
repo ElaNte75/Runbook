@@ -405,6 +405,20 @@ local function setLevel(i)
     if overlay and overlay:IsShown() then DM.ShowLevel(i) end
 end
 
+-- a level change made by the add-on (not by a click): standing on the edge between two levels must not flip the map back and
+-- forth, so after a change the next one waits AUTO_GAP seconds, and the game's own level must stay the same AUTO_SETTLE seconds
+local AUTO_GAP, AUTO_SETTLE = 2.5, 0.6
+local lastAuto, pendingLv, pendingAt = 0, nil, 0
+local function autoLevel(i, why)
+    if i == levelIdx then return true end
+    local now = GetTime()
+    if now - lastAuto < AUTO_GAP then return false end
+    if NA.Verify and levels[levelIdx] and levels[i] then NA.Verify.LevelChanged(levels[levelIdx].map, levels[i].map, why, now - lastAuto) end
+    lastAuto = now
+    setLevel(i)
+    return true
+end
+
 -- the game knows which of its dungeon maps we are on (Blizzard's levels): follow it whenever it changes.
 -- Returns true while the game tells us the level (then position + height are not needed to pick it).
 local function followGame()
@@ -412,10 +426,12 @@ local function followGame()
     local found
     if id then for j, lv in ipairs(levels) do if tonumber(lv.map) == id then found = j end end end
     if not found then return false end
-    if found ~= gameLevel then
-        gameLevel, manual, initDone = found, false, true
-        if found ~= levelIdx then setLevel(found) end
-    end
+    if found == gameLevel then pendingLv = nil; return true end
+    local now = GetTime()
+    if pendingLv ~= found then pendingLv, pendingAt = found, now end
+    if now - pendingAt < AUTO_SETTLE then return true end -- the game's level must hold a moment first
+    if not autoLevel(found, "game") then return true end   -- too soon after the last change: later
+    gameLevel, manual, initDone, pendingLv = found, false, true, nil
     return true
 end
 
@@ -445,8 +461,7 @@ local function trackLevel(x, y, z, fixed)
         if armed and nearD <= LINK_R then
             for j, other in ipairs(levels) do
                 if other.map == nearPin[4] and canProject(other) then
-                    armed, manual = false, false
-                    setLevel(j)
+                    if autoLevel(j, "stairs") then armed, manual = false, false end
                     return
                 end
             end
@@ -459,7 +474,7 @@ local function trackLevel(x, y, z, fixed)
     -- far outside the picture of this level (and not chosen by hand): look for the level we are really on
     if not manual and math.max(0, -u, u - 1, -v, v - 1) > 0.08 then
         local best = pickLevel(x, y, z)
-        if best and best ~= levelIdx then setLevel(best) end
+        if best and best ~= levelIdx then autoLevel(best, "outside the picture") end
     end
 end
 

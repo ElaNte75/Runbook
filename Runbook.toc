@@ -27,6 +27,8 @@ Maps/Party.lua
 Maps/QuestObjects.lua
 Share/Share.lua
 Share/Collect.lua
+Share/Verify.lua
+Share/VerifyQuests.lua
 UI/Tooltip.lua
 UI/WorldMapPins.lua
 UI/FlightPins.lua

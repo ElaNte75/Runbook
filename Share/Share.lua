@@ -26,7 +26,7 @@ local function enabled() return NA.db and NA.db.shareData ~= false end
 
 -- ---------------------------------------------------------------- the store
 -- a record is a short text: "<type>;field;field;...;<token>" - its own key (the same report twice is one record)
-local TYPES = { B = 9, O = 9, U = 8, R = 6 } -- record type -> number of fields (with the type and the token)
+local TYPES = { B = 9, O = 9, U = 8, R = 6, X = 9, L = 9, S = 6, P = 5, A = 7, T = 7, D = 6 } -- record type -> number of fields (with the type and the token)
 
 local function valid(rec)
     if type(rec) ~= "string" or #rec > 200 or rec:find("[|\n\r]") then return false end

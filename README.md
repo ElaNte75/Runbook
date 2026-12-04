@@ -39,8 +39,9 @@ Open them from the minimap button, the add-on list, or with `/dqg`.
 
 ## Help improve the maps
 In the background, the add-on passes some map details on to other players who use it. These details are:
-where bosses stand before their fight, the quest objects and quest items used, and the corridors walked
-in dungeons. It sends no names and nothing about you. Future versions use these details to make the maps
+where bosses stand before their fight, the quest objects and quest items used, the corridors walked
+in dungeons, where your dot fell outside the map, and which dungeon quests are taken, from whom and in which
+dungeon they move on. It sends no names and nothing about you. Future versions use these details to make the maps
 more exact. You can turn this off in the options (General).
 
 ## Special thanks

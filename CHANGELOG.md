@@ -1,5 +1,15 @@
 # Changelog
 
+## Next version (not released yet)
+
+**Fixed**
+- Party dots: you no longer see yourself as a second dot when you are in a group.
+- Dungeon map: standing on the edge between two levels no longer makes the map flip back and forth.
+**Changed**
+- Help improve the maps: the add-on now also passes on where the map and the real position disagree, the level
+  changes it makes, which dungeon quests are taken, from whom and where, and in which dungeon they move on.
+  Still no names and nothing about you. Party dots now need this version on both sides.
+
 ## 0.1.3 (2026-12-03)
 
 **New**

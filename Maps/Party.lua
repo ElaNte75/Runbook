@@ -8,13 +8,18 @@ local P = {}
 NA.Party = P
 
 local PREFIX = "RunbookP"
-local VERSION = "1"
+local VERSION = "2"
 local SEND_MIN = 1.0   -- s: never more often than this
 local SEND_MOVE = 3    -- yd: moved this far since the last message: send (not before SEND_MIN)
 local SEND_STILL = 5   -- s: standing still: send this often anyway (so the others know you are still there)
 local FORGET = 15      -- s without a message: the dot goes
 local GLIDE = 0.6      -- s: how quickly a shown dot follows the newest position (no hops between messages)
 local DOT_TEX = "Interface\\AddOns\\" .. ADDON .. "\\Media\\DungeonArt\\PlayerDot"
+
+-- a random mark of this game session in every message: our own messages come back to us on the group channel, and the
+-- sender's name cannot be trusted to spot them (on Forever it can differ from the name the game gives us, e.g. "Feral" / "Feral Hoof")
+local ME = ""
+for _ = 1, 8 do ME = ME .. string.char(math.random(97, 122)) end
 
 local members = {} -- [name] = { inst, map, x, y, fixed, class, t = time received, sx, sy = shown }
 local ready = false
@@ -57,10 +62,12 @@ end
 
 -- ---------------------------------------------------------------- receiving
 local function receive(name, msg)
-    local v, inst, map, x, y, fixed, class = msg:match("^(%d+)|([^|]+)|([^|]+)|([-%d.]+)|([-%d.]+)|([01])|(%u*)$")
+    local v, inst, map, x, y, fixed, class, who, ver = msg:match("^(%d+)|([^|]+)|([^|]+)|([-%d.]+)|([-%d.]+)|([01])|(%u*)|(%l+)|([^|]*)$")
     if v ~= VERSION then return end
     x, y = tonumber(x), tonumber(y)
     if not (x and y) then return end
+    if who == ME then return end -- our own message, back from the group channel
+    if NA.Verify and tostring(inst) == tostring(instanceId()) then NA.Verify.Met(ver) end
     local m = members[name] or {}
     members[name] = m
     if m.map ~= map or not m.sx or (m.sx - x) ^ 2 + (m.sy - y) ^ 2 > 40 * 40 then m.sx, m.sy = x, y end -- new level / far jump: at once
@@ -82,7 +89,7 @@ local function send(now)
     local _, class = UnitClass("player")
     local function message(x, y)
         return table.concat({ VERSION, tostring(inst), map, string.format("%.1f", x), string.format("%.1f", y),
-            pos.fixed and "1" or "0", class or "" }, "|")
+            pos.fixed and "1" or "0", class or "", ME, NA.Verify and NA.Verify.Version() or "?" }, "|")
     end
     pcall(C_ChatInfo.SendAddonMessage, PREFIX, message(pos.x, pos.y), ch)
 end
@@ -241,7 +248,6 @@ ev:SetScript("OnEvent", function(_, event, prefix, msg, _, sender)
     end
     if prefix ~= PREFIX or type(msg) ~= "string" or type(sender) ~= "string" then return end
     local name = Ambiguate and Ambiguate(sender, "none") or sender
-    if name == UnitName("player") then return end
     receive(name, msg)
 end)
 
