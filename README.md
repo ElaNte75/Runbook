@@ -33,6 +33,7 @@ It shows you where you are inside a dungeon, where the bosses stand, and who giv
 
 ### Outdoor maps
 - Flight paths on the zone maps.
+- Dungeon and raid entrances on the zone maps (classic swirl signs, name on hover, adjustable size).
 
 ### Combat
 - **Threat on enemy NPCs:** above the name of every enemy in the fight, how much of its attention (threat) is on

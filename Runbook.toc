@@ -32,6 +32,7 @@ Share/VerifyQuests.lua
 UI/Tooltip.lua
 UI/WorldMapPins.lua
 UI/FlightPins.lua
+UI/EntrancePins.lua
 UI/MapTitle.lua
 UI/Pins.xml
 UI/MinimapPins.lua

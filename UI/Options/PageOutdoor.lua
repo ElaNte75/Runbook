@@ -1,4 +1,4 @@
--- Options page "Outdoor Maps": what the add-on adds to the maps outside dungeons (UI/FlightPins.lua).
+-- Options page "Outdoor Maps": what the add-on adds to the maps outside dungeons (UI/FlightPins.lua, UI/EntrancePins.lua).
 local ADDON, NA = ...
 
 NA.Options.AddPage("outdoor", "Outdoor Maps", function(parent)
@@ -21,6 +21,18 @@ NA.Options.AddPage("outdoor", "Outdoor Maps", function(parent)
         function() return NA.db.showFlightPathsOther == true end,
         function(v) NA.db.showFlightPathsOther = v; NA.Changed() end)), "sub")
     st:Add(W.Note(parent, "Point at a flight path to see its name and whose it is (Alliance, Horde or Neutral)."), "note")
+
+    st:Add(W.Section(parent, "Dungeons and raids"), "section")
+    st:Add(add(W.Checkbox(parent, "Show dungeon and raid entrances",
+        "Where each entrance is, with the game's classic signs: the blue swirl for a dungeon, the green one for a raid.",
+        function() return NA.db.showEntrances ~= false end,
+        function(v) NA.db.showEntrances = v; NA.Changed() end)), "row")
+    local entRow = st:Add(W.Row(parent, "Entrance size"), "row")
+    add(entRow:SetControl(W.Slider(entRow, 24, 40, 1, " px",
+        function() return tonumber(NA.db.entranceSize) or 28 end,
+        function(v) NA.db.entranceSize = v; NA.EntrancePins.Refresh() end,
+        nil, { majorEvery = 4 })))
+    st:Add(W.Note(parent, "Point at an entrance to see its name."), "note")
 
     st:Add(W.Section(parent, "Map title"), "section")
     st:Add(add(W.Checkbox(parent, "Show zone level",

@@ -97,6 +97,8 @@ local defaults = {
     -- Outdoor Maps page
     showFlightPaths = true,       -- flight points on the zone maps (UI/FlightPins.lua): yours + both factions'
     showFlightPathsOther = false, -- ...and the other faction's
+    showEntrances = true,         -- dungeon / raid entrances on the zone maps (UI/EntrancePins.lua)
+    entranceSize = 28,            -- px, size of those signs
     showMapTitle = true,          -- zone level / dungeon name in the middle of the map's top bar (UI/MapTitle.lua)
     mapTitleSize = 18,            -- px, size of that text
     -- windowPos, dmapPos, dmapMiniPos, minimapButtonAngle: saved when you move them

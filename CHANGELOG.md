@@ -3,6 +3,8 @@
 ## Next version (not released yet)
 
 **New**
+- Dungeon and raid entrances on the zone maps: the classic swirl signs (dungeon / raid) right on each entrance,
+  name on hover, the Forever-only dungeons too. Can be turned off; size from 24 to 40 px (Outdoor Maps page).
 - Combat page in the options. Threat on enemy NPCs: your threat in % above the name of every enemy in the fight,
   coloured for your role (tank colours turned around; the role is found by itself or set by you). Can stay hidden
   when you are not in a group. Also: keep nameplates from covering each other.
