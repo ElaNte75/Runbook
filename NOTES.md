@@ -9,8 +9,13 @@
   NA.MapTest (MapWindow checkInstance, DM.CheckInstance, Party, Collect, Verify) ΔΗΜΟΣΙΕΣ πλέον (αδρανείς χωρίς το Debug).
   Βγήκαν από Runbook: Core/Debug.lua, Core/MapTest.lua, οι γραμμές τους στο .toc, RunbookProbeDB, .gitignore/exclude.
 - Οι γραμμές «TEMP debug» μέσα στον κώδικα του Runbook μένουν όπως πριν (μόνο τοπικά, φίλτρο nodebug)· μετά από αναβάθμιση από CF χάνονται.
-- ΕΚΚΡΕΜΕΙ (ΔΕΝ συμφωνήθηκε): .git, NOTES.md, AGENTS.md, _tools ζουν ακόμα μέσα στο Runbook → χάνονται σε κάθε αναβάθμιση από CF.
-  Πρόταση: μεταφορά του repo σε φάκελο εκτός παιχνιδιού + αντιγραφή στο παιχνίδι για δοκιμή.
+- ΛΥΘΗΚΕ (απόφαση χρήστη, 2026-12-06): NOTES.md, AGENTS.md, _tools/ και _dev/ ΑΝΕΒΑΙΝΟΥΝ πλέον στο (δημόσιο) GitHub, έξω από το zip
+  (commit bdbf8cd). _dev/ = Runbook_Debug (αντίγραφο του AddOns/Runbook_Debug — ΣΥΓΧΡΟΝΙΖΩ πριν από commit), git/nodebug.py +
+  git/attributes, restore.ps1. ship.ps1 (Addon Ship): "_dev" στα skipTop για όλα τα add-on, και ο έλεγχος debug κοιτά μόνο ό,τι μπαίνει στο zip.
+  .git/info/attributes: «_dev/** -filter» (τα debug του _dev ανεβαίνουν αυτούσια). .gitignore: μόνο __pycache__/*.pyc.
+- ΜΕΤΑ ΑΠΟ ΑΝΑΒΑΘΜΙΣΗ ΑΠΟ CURSEFORGE: powershell -ExecutionPolicy Bypass -File <git clone>\_dev\restore.ps1 -AddonDir "<AddOns\Runbook>"
+  (αν λείπει και το _dev: κατέβασέ το από το GitHub). Επαναφέρει .git, NOTES, AGENTS, _tools, _dev, ρυθμίσεις φίλτρου, Runbook_Debug.
+  ΔΕΝ βάζει git user.name/user.email (ορίζονται τοπικά με το χέρι). Οι γραμμές «TEMP debug» του κώδικα δεν επανέρχονται (ήταν μόνο τοπικά).
 
 ## ⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒⇒ 2026-12-06: PUBLISH 0.1.4 (ΕΓΙΝΕ)
 - CurseForge: Runbook-0.1.4.zip ανέβηκε (2 κομμάτια ενωμένα στη σελίδα), «Under Review» → δημοσιεύεται αυτόματα μόλις εγκριθεί.
