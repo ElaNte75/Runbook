@@ -35,6 +35,7 @@ local function call(fn, ...)
 end
 
 local function instanceId()
+    if NA.MapTest and NA.MapTest.id then return NA.MapTest.id end -- the map test of Runbook_Debug (/rbtest)
     if not IsInInstance() then return nil end
     return call(function() return select(8, GetInstanceInfo()) end)
 end

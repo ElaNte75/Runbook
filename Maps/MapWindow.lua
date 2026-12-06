@@ -621,6 +621,7 @@ end
 local function checkInstance()
     local inside = IsInInstance()
     local id = inside and select(8, GetInstanceInfo()) or nil
+    if NA.MapTest and NA.MapTest.id then inside, id = true, NA.MapTest.id end -- the map test of Runbook_Debug (/rbtest)
     if isSecret(id) then return end
     local d = id and NA.DungeonMapData and NA.DungeonMapData[id]
     if d then -- only dungeons we have pictures for (else the game's own map stays)
@@ -654,6 +655,7 @@ local function checkInstance()
     end
     refresh()
 end
+DM.CheckInstance = checkInstance -- used by Runbook_Debug
 
 -- redraw the showing level (quests changed, a size changed in the options)
 function DM.Redraw()

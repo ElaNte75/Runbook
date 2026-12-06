@@ -32,6 +32,7 @@ function V.Version() return VER end
 
 local function instanceId()
     if not call(IsInInstance) then return nil end
+    if NA.MapTest and NA.MapTest.id then return nil end -- the test window's made-up dot
     return call(function() return select(8, GetInstanceInfo()) end)
 end
 

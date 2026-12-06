@@ -167,6 +167,11 @@ frame:SetScript("OnEvent", function(_, event, arg1)
         RunbookDB.trails = nil -- removed feature (walked-trail recording; Share collects corridors now)
         NA.db = RunbookDB
     elseif event == "PLAYER_LOGIN" then
+        -- our local helper add-on (Runbook_Debug: silent log, map test), if it is there: it gets the shared table first
+        if type(RunbookDebug_Attach) == "function" then
+            local ok, err = pcall(RunbookDebug_Attach, NA)
+            if not ok then NA.LogError(err) end
+        end
         for _, fn in ipairs(initCallbacks) do
             local ok, err = NA.SafeCall(fn)
             if not ok then NA.LogError(err) end

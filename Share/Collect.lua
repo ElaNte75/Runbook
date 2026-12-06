@@ -34,6 +34,7 @@ end
 local function here()
     local inside = call(IsInInstance)
     if inside then
+        if NA.MapTest and NA.MapTest.id then return nil end -- the test window's made-up dot
         local ok, _, _, _, _, _, _, _, id = pcall(GetInstanceInfo)
         if not ok then return nil end
         if not id or secret(id) or not NA.Locator then return nil end
