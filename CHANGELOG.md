@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version (not released yet)
+## 0.1.4 (2026-12-06)
 
 **New**
 - Dungeon and raid entrances on the zone maps: the classic swirl signs (dungeon / raid) right on each entrance,
