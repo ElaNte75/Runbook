@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Runbook Debug
+## Notes: Local helpers for Runbook (silent log, /rbtest). Game folder only, never published.
+## Dependencies: Runbook
+## SavedVariables: RunbookProbeDB
+
+Core.lua
+Log.lua
+MapTest.lua

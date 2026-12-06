@@ -1,8 +1,3 @@
-# internal working files (not part of the add-on)
-AGENTS.md
-NOTES.md
 # script caches
 __pycache__/
 *.pyc
-# our build/data scripts (local only, not part of the add-on)
-_tools/
